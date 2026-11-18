@@ -85,7 +85,7 @@ Main captions and translations preserve explicit newline characters through inhe
 
 ## 实体条目与事件标记（1.9.4）
 
-`entity-item` 沿用节点通用 box/at/settle/end/role/meaning。额外必填 `name, detail, image: {file,kind,identity,sourceUrl,license}`，kind 为 logo/portrait/icon。文本在左，图像在右，以 contain 保留完整主体。可选 `fontSize`（默认40，至少28）、`detailSize`（默认28，至少24）、`imageWidth`（默认180，至少144）。文字、图像尺寸及整卡运动会被检查；还须实际缩小到手机尺寸检查身份和细节。
+`entity-item` 是可选组件，不是所有分类项的强制版式；照片旁的文字列表可保持原样。`entity-item` 沿用节点通用 box/at/settle/end/role/meaning。额外必填 `name, detail, image: {file,kind,identity,sourceUrl,license}`，kind 为 logo/portrait/icon。文本在左，图像在右，以 contain 保留完整主体。可选 `fontSize`（默认40，至少28）、`detailSize`（默认28，至少24）、`imageWidth`（默认180，至少144）。文字、图像尺寸及整卡运动会被检查；还须实际缩小到手机尺寸检查身份和细节。
 
 `line-chart.eventMarkers` 为最多8项的数组，每项 `{pointIndex,label,date,at,row?:0|1}`。pointIndex 是 points 的实际索引，at 为场景内帧；事件不可早于该观测点被曲线揭示。标记绘制圆点及从横轴到该点的竖虚线，下方标注事件及日期。`xLabels` 也支持 row:0/1，需错开临近标签；同一行重叠、越界或剩余绘图区不足会失败。事件标签及日期的行高计入图表高度，避免与单位及来源脚注重叠。标签字号沿用 axisFontSize。
 
