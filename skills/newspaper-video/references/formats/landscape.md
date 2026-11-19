@@ -25,3 +25,7 @@ photo/text/timeline/compare/line-chart/entity-item/icon 按容器工作。board 
 生产对话只改自己的工程，向插件对话发可复现失败：版本、时间线SHA、scene、frame、输入、错误或截图。插件修复后先回归，再更新安装，制作方更新工程受影响文件，重跑并回报。不得把复制模板当成自动升级旧工程。
 
 原生 `evidence` 节点接受 file/publisher/published/sourceUrl、源图尺寸、源图坐标crop、focusAt/zoomFrames及marks；先完整展示原件至少12帧，再按容器等比连续变焦，高亮必须在变焦结束后。长来源身份需重新排版，不能截掉。
+
+## 已知能力边界（1.10.2）
+
+900×900旧motion节点在横屏必须方形box，门禁拒绝非等比拉伸。`chapter-tint` 本轮横屏未支持，门禁明确拒绝；可用静态collage.background或独立已支持转场，不把它计为通过。旧board虽然保持图形比例，但缩到横屏高度后小字可能不足，必须实看960×540与实际播放；需要重写成原生line-chart/table/文字组合或进一步改造板式，不得以结构通过代表可读性通过。

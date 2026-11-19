@@ -58,7 +58,7 @@
 
 **制作检查**：`review-plan.json` 与实际时间线、可见来源媒体和哈希绑定，核对实体小屏检查记录与口播锚点。机器检查无法证明来源真实性、未声明归因完整性或真实看听通过，候选视频继续交人复核。详见 [来源与制作合同](skills/newspaper-video/references/source-production-contract.md) 和 [Collage API](skills/newspaper-video/references/collage-api.md)。
 
-## 安装插件（1.10.1）
+## 安装插件（1.10.2）
 
 源码只维护在 `skills/newspaper-video/`。根目录旧入口为兼容链接；安装缓存是分发副本，不在其中开发。
 
@@ -146,12 +146,12 @@ WorkBuddy：自定义市场的桌面入口依客户端而定，未作保证。�
 
 画面文案去除重复身份和制作标签：普通 Logo/照片的核验及授权信息留在工程记录，屏幕保留有信息增量的说明和必要新闻引用。详见[来源与画面文字规则](skills/newspaper-video/references/source-production-contract.md)。
 
-## 横竖分流（1.10.1 候选）
+## 横竖分流（1.10.2 候选）
 
 内容与声音模块接收需求、参考与来源，完成核查、脚本批准、实际品牌与配音选择，交出共用内容包给画幅设计。[共用合同](skills/newspaper-video/references/formats/common.md)。
 
 竖屏模块接收内容包，在1080×1920下沿用原布局与自由拼贴，输出独立竖屏时间线给渲染。[竖屏合同](skills/newspaper-video/references/formats/portrait.md)。
 
-横屏模块接收同一内容包，在1920×1080下重新编排图像、表格、字幕与动画。首版通过横屏自由拼贴与品牌场景执行，旧固定坐标布局明确拒绝。输出横屏时间线与动作计划给组合检查，构图不受历史预设数量限制。[横屏合同与能力边界](skills/newspaper-video/references/formats/landscape.md)。
+横屏模块接收同一内容包，在1920×1080下重新编排图像、表格、字幕与动画。首版通过横屏自由拼贴与品牌场景执行，旧固定坐标布局明确拒绝，旧方形动效禁止非等比拉伸；`chapter-tint` 尚未支持横屏，旧教学板小字需实际复核。输出横屏时间线与动作计划给组合检查，构图不受历史预设数量限制。[横屏合同与能力边界](skills/newspaper-video/references/formats/landscape.md)。
 
 验证模块分别检查两种画幅的几何与动作契约，再交制作对话检查真实节目。合成测试覆盖边界，不要求正片堆满效果。几何、SSR和渲染成功不等于正常速度观看、真实听音或作者验收。

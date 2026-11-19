@@ -178,7 +178,11 @@ export function validateCollage(c:Collage,duration:number,canvas:Canvas=PORTRAIT
      }
     }
    }else if(n.kind==='board')errors.push(...validateReferenceBoard(n.spec,n.end-n.at).map(x=>n.id+': '+x));
-   else if(n.kind==='motion')errors.push(...validateMotion({id:n.id,start:0,end:n.end-n.at,box:[0,0,900,900],...n.spec}).map(x=>n.id+': '+x));
+   else if(n.kind==='motion'){
+    if(canvas.width>canvas.height&&n.box[2]!==n.box[3])fail(n.id+': landscape legacy motion requires a square box');
+    if(canvas.width>canvas.height&&n.spec.effect==='chapter-tint')fail(n.id+': chapter-tint is not supported in landscape; use static collage background');
+    errors.push(...validateMotion({id:n.id,start:0,end:n.end-n.at,box:[0,0,900,900],...n.spec}).map(x=>n.id+': '+x));
+   }
    else fail('unknown collage node kind');
    if(n.focus===false&&movingEnd(n)>n.at)fail(n.id+': moving content cannot disable focus');
   }catch{fail(n.id+': malformed node data');}

@@ -19,4 +19,13 @@ assert.deepEqual(api.validateCollage({preset:'evidence',captionBox:[160,900,1520
 const invalid=clone(ev);invalid.marks[0].at=22;assert(api.validateCollage({preset:'evidence',captionBox:[160,900,1520,130],nodes:[invalid]},150,wide).length>0);
 const longIdentity=clone(ev);longIdentity.publisher='X'.repeat(6000);assert(api.validateCollage({preset:'evidence',captionBox:[160,900,1520,130],nodes:[longIdentity]},150,wide).some(x=>x.includes('identity too long')));
 const cam=api.evidenceCamera(800,1000,ev.crop,0,{width:1200,startHeight:580,endHeight:580});assert.equal(cam.scale,.58);
-console.log('PASS landscape fixtures, format rejection, caption bounds, table density/source, transitions, source camera and mark timing');
+
+
+const squareNode={id:'square',kind:'motion',box:[100,200,1720,600],at:0,settle:0,end:150,role:'primary',meaning:'Aspect ratio regression',spec:{effect:'date-tiles',data:{date:'2026-11-18',format:'iso',at:0}}};
+const squareScene={preset:'square-motion',captionBox:[160,900,1520,130],nodes:[squareNode]};
+assert(api.validateCollage(squareScene,150,wide).some(x=>x.includes('square box')),'wide box must reject square motion');
+squareNode.box=[100,100,700,700];assert.deepEqual(api.validateCollage(squareScene,150,wide),[]);
+const tint=clone(squareNode);tint.spec={effect:'chapter-tint',data:{color:'#ff0000',opacity:.3,at:0,duration:20}};
+assert(api.validateCollage({...squareScene,nodes:[tint]},150,wide).some(x=>x.includes('chapter-tint')));
+
+console.log('PASS landscape geometry, timing, table, evidence, aspect ratio and unsupported tint checks');
