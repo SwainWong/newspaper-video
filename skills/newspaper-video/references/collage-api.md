@@ -1,4 +1,4 @@
-# Collage scene API · 1.9
+# Collage scene API · 1.10
 
 `Scene.collage` replaces the fixed legacy scene layout. It owns photo, text, diagrams, caption placement and child motion. It cannot coexist in a scene with `motion`, `analysis`, `editorial`, `images`, metrics or legacy layout content. Existing 1.8 components remain available through the typed `motion` node; use `board` for the richer three teaching-board families. This is a reusable composition implementation, not a claim that all references are pixel identical.
 
@@ -6,7 +6,7 @@ Input is approved story content and sourced media. Output is an editable `Collag
 
 ## Coordinates and timing
 
-Canvas coordinates are 1080×1920. `box:[x,y,width,height]` is the node's final unrotated box, not a phone screenshot box. `at`, `settle`, `end` are scene-local integer frames, with `0 <= at <= settle < end <= scene duration`. Captions retain global timeline frames. The supplied source videos are 29 fps; the template is 30 fps. Convert source elapsed seconds to target frame anchors, never reuse raw 29 fps frame numbers as 30 fps frames.
+Canvas coordinates follow timeline.format: portrait (or omitted) is 1080×1920; landscape is 1920×1080. Pass canvasFor(format) to standalone validators. The 16 historical fixtures are portrait compositions, not automatically converted landscape presets. `box:[x,y,width,height]` is the node's final unrotated box, not a phone screenshot box. `at`, `settle`, `end` are scene-local integer frames, with `0 <= at <= settle < end <= scene duration`. Captions retain global timeline frames. The supplied source videos are 29 fps; the template is 30 fps. Convert source elapsed seconds to target frame anchors, never reuse raw 29 fps frame numbers as 30 fps frames.
 
 Every node needs unique `id`, `kind`, `box`, timing, `role` (`primary|support|decoration`), and a nonempty `meaning`. `rotation` is within ±20°. `entry:{kind,distance?}` supports none, fade, slide-x, slide-y, scale and wipe-x. Slide distance is at most ±300px; comparison panels own their longer offscreen travel. `focus:false` is allowed only for static content. A shared `group` explicitly coordinates parts of one message; it is not a way to dismiss unrelated competing motion.
 
@@ -34,7 +34,7 @@ The validator checks visible lifetimes, rotated/translated bounding rectangles, 
 
 `captionOverlay:{nodeIds,reason}` is for a verified empty portion of non-text imagery only. It cannot name a text node. Prefer an empty caption lane. A static screenshot establishes composition; it cannot establish motion or sound.4805–4808 did not receive reliable source-video foreground matches; their motion is authored adaptation.
 
-The full-scene collage event conservatively occupies the complete scene in `motion-plan.json` with `settle=end-1`. Global wipes/iris may not overlap it in1.9's composition gate. Use a separate transition interlude scene or a hard cut; don't weaken the gate to force two active full-screen effects together. Same-source document camera work stays in the existing evidence scene contract. This restriction makes existing effects complementary without claiming a new general camera system.
+The full-scene collage event conservatively occupies the complete scene in `motion-plan.json` with `settle=end-1`. Global wipes/iris may not overlap it in1.9's composition gate. Use a separate transition interlude scene or a hard cut; don't weaken the gate to force two active full-screen effects together. For same-source document camera work, portrait legacy scenes may keep analysis.type=evidence. Landscape uses the native collage evidence node described below, whose viewport follows its box. Do not route landscape to the fixed portrait evidence scene.
 
 ## Sound tied to actions
 
