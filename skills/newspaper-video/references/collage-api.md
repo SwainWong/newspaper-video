@@ -90,3 +90,5 @@ Main captions and translations preserve explicit newline characters through inhe
 `line-chart.eventMarkers` 为最多8项的数组，每项 `{pointIndex,label,date,at,row?:0|1}`。pointIndex 是 points 的实际索引，at 为场景内帧；事件不可早于该观测点被曲线揭示。标记绘制圆点及从横轴到该点的竖虚线，下方标注事件及日期。`xLabels` 也支持 row:0/1，需错开临近标签；同一行重叠、越界或剩余绘图区不足会失败。事件标签及日期的行高计入图表高度，避免与单位及来源脚注重叠。标签字号沿用 axisFontSize。
 
 事件必须对齐真实口播锚点；观测点连线仅表示数据走势，不自动推断事件造成价格变化。来源与制作记录见 [生产合同](source-production-contract.md)。
+
+照片 `label` 可省略。普通 Logo 或身份照片默认不附 official logo / Source photo 等说明，图形已明确身份时不重复名称。只有避免人物、时间或事件误认所需的最短说明才使用标签；素材来源另存记录。

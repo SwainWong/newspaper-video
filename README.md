@@ -58,7 +58,7 @@
 
 **制作检查**：`review-plan.json` 与实际时间线、可见来源媒体和哈希绑定，核对实体小屏检查记录与口播锚点。机器检查无法证明来源真实性、未声明归因完整性或真实看听通过，候选视频继续交人复核。详见 [来源与制作合同](skills/newspaper-video/references/source-production-contract.md) 和 [Collage API](skills/newspaper-video/references/collage-api.md)。
 
-## 安装插件（1.9.5）
+## 安装插件（1.9.6）
 
 源码只维护在 `skills/newspaper-video/`。根目录旧入口为兼容链接；安装缓存是分发副本，不在其中开发。
 
@@ -143,3 +143,5 @@ WorkBuddy：自定义市场的桌面入口依客户端而定，未作保证。�
 源码回归：`python3 -m unittest discover -s tests -v`；有依赖的测试工程上运行 `node tests/motion_runtime.cjs /absolute/fixture` 检查真实组件的输入、时序、终态及转场。新克隆不依赖用户目录配置；Node要求22.12以上。
 
 实体配图按版式需要选用，不强制给每个职业或分类标签加入图像，也不自动替换已经批准的照片与列表组合。原始来源、字幕和图表规则继续适用。
+
+画面文案去除重复身份和制作标签：普通 Logo/照片的核验及授权信息留在工程记录，屏幕保留有信息增量的说明和必要新闻引用。详见[来源与画面文字规则](skills/newspaper-video/references/source-production-contract.md)。
