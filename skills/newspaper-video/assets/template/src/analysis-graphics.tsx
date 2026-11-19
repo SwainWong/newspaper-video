@@ -1,3 +1,4 @@
+import {useCanvas} from './canvas';
 import React, {useEffect, useState} from 'react';
 import {Img, staticFile, interpolate, delayRender, continueRender, cancelRender} from 'remotion';
 
@@ -8,10 +9,11 @@ const ramp=(f:number,at:number,d=18)=>interpolate(f,[at,at+d],[0,1],{extrapolate
 
 /** Fixed, versioned channel identity. Intro and outro must call the same component. */
 export const BrandLockup:React.FC<{frame:number}>=({frame})=>{
+ const canvas=useCanvas(),wide=canvas.width>canvas.height;
  const [handle]=useState(()=>delayRender('Load pinned brand font'));
  useEffect(()=>{let active=true;const font=new FontFace('NewspaperBrand',`url(${staticFile('brand/Inter.ttf')})`,{weight:'100 900'});font.load().then(f=>{document.fonts.add(f);if(active)continueRender(handle)}).catch(cancelRender);return()=>{active=false;continueRender(handle)}},[handle]);
  const a=ramp(frame,0,14);
- return <div data-brand-lockup="swaintalk-v1" style={{position:'absolute',left:120,top:620,width:840,height:440,opacity:a,transform:`translateY(${(1-a)*18}px)`,textAlign:'center'}}>
+ return <div data-brand-lockup="swaintalk-v1" style={{position:'absolute',left:wide?540:120,top:wide?300:620,width:840,height:440,opacity:a,transform:`translateY(${(1-a)*18}px)`,textAlign:'center'}}>
   <Img src={staticFile('brand/swaintalk-logo.png')} style={{position:'absolute',left:0,top:0,width:840,height:280,objectFit:'contain'}}/>
   <div style={{position:'absolute',left:0,top:300,width:840,fontFamily:'NewspaperBrand',fontSize:44,fontWeight:700,lineHeight:'56px',letterSpacing:0,color:ink}}>Follow the Tech,<br/>Follow the Money.</div>
  </div>;

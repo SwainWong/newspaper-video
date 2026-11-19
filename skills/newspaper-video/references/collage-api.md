@@ -92,3 +92,11 @@ Main captions and translations preserve explicit newline characters through inhe
 事件必须对齐真实口播锚点；观测点连线仅表示数据走势，不自动推断事件造成价格变化。来源与制作记录见 [生产合同](source-production-contract.md)。
 
 照片 `label` 可省略。普通 Logo 或身份照片默认不附 official logo / Source photo 等说明，图形已明确身份时不重复名称。只有避免人物、时间或事件误认所需的最短说明才使用标签；素材来源另存记录。
+
+## 1.10 横屏与新增节点
+
+时间线顶层 `format: "landscape"`，box和captionBox使用1920×1080。`validateCollage(c,duration,canvasFor(format))` 与实际渲染共用；旧调用缺省竖屏。不要把竖屏JSON坐标直接换format。品牌scene不要携带collage/motion。
+
+`table`：headers:string[]，rows:{cells:string[],at:number}[]，columnWidths:number[]，fontSize:number，source:string。列宽总和1；2–5列、1–6行，行揭示按场景局部帧。超长或过密会拒绝，应分页。
+
+`evidence`：file/publisher/published/sourceUrl，imageWidth/imageHeight，crop:{x,y,width,height}，focusAt，zoomFrames，marks:{x,y,width,height,at}[]。裁切与标记均用源图坐标。原件至少先停12帧，连续变焦至少12帧，高亮在变焦后。来源与日期不静默裁剪，需适配头部宽度。两节点仍需填写共用id/box/at/settle/end/role/meaning。

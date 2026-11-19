@@ -5,6 +5,7 @@ from pathlib import Path
 
 def check(path):
     path=Path(path); data=json.loads(path.read_text()); errors=[]
+    if data.get("format","portrait") not in ("portrait","landscape"):errors.append("Choose format portrait/landscape")
     for key in ('main_language','voice_tool','voice_choice_evidence','language_choice_evidence'):
         if not isinstance(data.get(key),str) or not data[key].strip(): errors.append(f'Missing {key}')
     sub=data.get('subtitles',{})

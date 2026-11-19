@@ -48,3 +48,6 @@ brief 最小结构：
 ## 1.9.4 来源与返修
 
 所有归因句遵循 [来源生产合同](source-production-contract.md)，从原件核验到可见媒体绑定后才能完整渲染。口播与字幕禁用分号。实体条目核身份和素材出处并检查小屏辨识。读音返修须协调脚本、配音、字幕和声词锚点，并真实试听。时间线中的新闻/政府/X 归因必须列入 sourceClaimIds，不能因验证器无法自动识别语义而省略声明。
+
+## 画幅路由
+制作前读取 formats/common.md；依据 brief.format 读取 formats/portrait.md 或 formats/landscape.md。横屏 timeline 与 motion-plan 必须同为 landscape。品牌叙事、来源核查和声音沿用共用合同，具体视觉按对应画幅重新编排。

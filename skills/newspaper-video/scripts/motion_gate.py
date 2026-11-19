@@ -6,6 +6,9 @@ CATALOG=Path(__file__).resolve().parents[1]/'references/motion-catalog.json'
 def check(plan, root):
     catalog=json.loads(CATALOG.read_text()); errors=[]; events=plan.get('events',[])
     duration=plan.get('duration_frames',0)
+    fmt=plan.get('format','portrait')
+    if fmt not in ('portrait','landscape'):return ['Unknown format']
+    width,height=(1920,1080) if fmt=='landscape' else (1080,1920)
     if not isinstance(duration,int) or duration<=0 or not events:return ['positive duration and nonempty events required']
     seen=set(); valid=[]
     for e in events:
@@ -22,7 +25,7 @@ def check(plan, root):
         times=[e.get(k) for k in ('start','settle','end')]
         if any(type(x)!=int for x in times) or not 0<=times[0]<=times[1]<times[2]<=duration:errors.append(f'{eid}: invalid timing');continue
         b=e.get('bbox',[])
-        if len(b)!=4 or any(type(x) not in (int,float) or not math.isfinite(x) for x in b) or min(b)<0 or b[2]<=0 or b[3]<=0 or b[0]+b[2]>1080 or b[1]+b[3]>1920:errors.append(f'{eid}: invalid bbox');continue
+        if len(b)!=4 or any(type(x) not in (int,float) or not math.isfinite(x) for x in b) or min(b)<0 or b[2]<=0 or b[3]<=0 or b[0]+b[2]>width or b[1]+b[3]>height:errors.append(f'{eid}: invalid bbox');continue
         if not e.get('meaning') or type(e.get('focus'))!=bool:errors.append(f'{eid}: meaning/focus required')
         sound=e.get('sound',{});kind=sound.get('kind')
         if kind=='none':
@@ -64,6 +67,8 @@ def moving_until(e):
 
 def check_timeline(plan, timeline_path):
     path=Path(timeline_path); data=json.loads(path.read_text()); errors=[]
+    width,height=(1920,1080) if data.get('format')=='landscape' else (1080,1920)
+    if plan.get('format','portrait')!=data.get('format','portrait'):errors.append('plan/timeline format mismatch')
     motions=[(s,e) for s in data.get('scenes',[]) for e in s.get('motion',[])]
     transitions=data.get('transitions',[])
     collages=[s for s in data.get('scenes',[]) if s.get('collage')]
@@ -73,14 +78,14 @@ def check_timeline(plan, timeline_path):
     root=path.parent.parent
     for scene in collages:
         record=recorded.get(scene['id']+':collage',{})
-        actual={'effect':'collage','start':scene['start'],'end':scene['end'],'bbox':[0,0,1080,1920],'focus':True,'settle':scene['end']-1}
+        actual={'effect':'collage','start':scene['start'],'end':scene['end'],'bbox':[0,0,width,height],'focus':True,'settle':scene['end']-1}
         if any(record.get(k)!=v for k,v in actual.items()):errors.append(scene['id']+': collage plan differs from rendered scene')
         if record.get('sound',{}).get('kind')!='none':errors.append(scene['id']+': container must defer sound to child cues')
         if record.get('child_sounds',[])!=scene['collage'].get('sounds',[]):errors.append(scene['id']+': child sound cues differ from render')
         # Child geometry, focus, intentional overlaps and field validation are checked by the renderer's validator.
     expected=[]
     for scene,e in motions:expected.append((e,scene['start']+e['start'],scene['start']+e['end'],e['box']))
-    for e in transitions:expected.append((e,e['start'],e['end'],[0,0,1080,1920]))
+    for e in transitions:expected.append((e,e['start'],e['end'],[0,0,width,height]))
     expected_ids={e['id'] for e,_,_,_ in expected}|{s['id']+':collage' for s in collages}
     new_effects={e['effect'] for e,_,_,_ in expected}|({'collage'} if collages else set())
     if any(e.get('effect') in new_effects and e.get('id') not in expected_ids for e in plan.get('events',[])):errors.append('unrendered motion event in plan')

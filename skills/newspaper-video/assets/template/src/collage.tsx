@@ -1,3 +1,5 @@
+import {evidenceCamera,type Crop} from './evidence-camera';
+import {PORTRAIT,useCanvas,type Canvas} from './canvas';
 import React, {CSSProperties} from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, staticFile} from 'remotion';
 import {GraphicMotion, type GraphicSpec} from './motion-graphics';
@@ -13,6 +15,8 @@ export type CollageNode=Base & (
  | {kind:'text';text:string;style:TypeStyle;inkReveal?:{at:number;settle:number;outlineColor:string}}
  | {kind:'photo';file:string;fit?:'cover'|'contain';border?:number;paper?:string;label?:string;labelSize?:number;attachment?:'pin'|'tape'|'none';grayscale?:boolean;video?:boolean}
  | {kind:'compare';variant:'strip'|'hero';left:{title:string;detail:string;color:string};right:{title:string;detail:string;color:string};relation:'VS'|'+'|'<'|'>'|'=';relationMeaning:string;leftAt:number;leftSettle:number;rightAt:number;rightSettle:number;relationAt:number;relationSettle:number;titleSize:number;detailSize:number;badgeSize:number;badgeColor?:string;fontFamily?:string;badgeRotation?:number}
+ | {kind:'evidence';file:string;publisher:string;published:string;sourceUrl:string;imageWidth:number;imageHeight:number;crop:Crop;focusAt:number;zoomFrames:number;marks:{x:number;y:number;width:number;height:number;at:number}[]}
+ | {kind:'table';headers:string[];rows:{cells:string[];at:number}[];columnWidths:number[];fontSize:number;source:string}
  | {kind:'entity-item';name:string;detail:string;image:{file:string;kind:'logo'|'portrait'|'icon';identity:string;sourceUrl:string;license:string};fontSize?:number;detailSize?:number;imageWidth?:number}
  | {kind:'icon';symbol:'wallet'|'television'|'ballot';tile:string;ink?:string;caption?:string;captionColor?:string}
  | {kind:'timeline';items:{label:string;detail:string;at:number}[];fontSize:number;color?:string}
@@ -51,34 +55,36 @@ export function lineChartLayout(n:Extract<CollageNode,{kind:'line-chart'}>){
 const labelWidth=(text:string,size:number)=>Array.from(text).reduce((sum,c)=>sum+(c.charCodeAt(0)>255?1:.65)*size,0);
 const local=(s:unknown):s is string=>typeof s==='string'&&s.trim().length>0&&!/^(?:[a-z][a-z0-9+.-]*:|[./\\]|public\/)/i.test(s)&&!s.split('/').some(x=>!x||x.startsWith('.'))&&!/[\\\x00-\x1f]/.test(s);
 const finite=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
-const boxOK=(b:unknown):b is Box=>Array.isArray(b)&&b.length===4&&b.every(finite)&&b[0]>=0&&b[1]>=0&&b[2]>0&&b[3]>0&&b[0]+b[2]<=1080&&b[1]+b[3]<=1920;
+const boxOK=(b:unknown,canvas:Canvas=PORTRAIT):b is Box=>Array.isArray(b)&&b.length===4&&b.every(finite)&&b[0]>=0&&b[1]>=0&&b[2]>0&&b[3]>0&&b[0]+b[2]<=canvas.width&&b[1]+b[3]<=canvas.height;
 const rectOverlap=(a:Box,b:Box)=>Math.max(a[0],b[0])<Math.min(a[0]+a[2],b[0]+b[2])&&Math.max(a[1],b[1])<Math.min(a[1]+a[3],b[1]+b[3]);
 export function movingEnd(n:CollageNode):number{
  if(n.reposition)return Math.max(n.reposition.settle,movingEnd({...n,reposition:undefined}));
  if(n.kind==='text'&&n.inkReveal)return Math.max(n.settle,n.inkReveal.settle);
  if(n.kind==='compare')return n.relationSettle;
  if(n.kind==='line-chart')return Math.max(n.drawSettle,...(n.eventMarkers??[]).map(m=>m.at+1));
+ if(n.kind==='evidence')return Math.max(n.settle,n.focusAt+n.zoomFrames,...n.marks.map(m=>m.at+16));
+ if(n.kind==='table')return Math.max(n.settle,...n.rows.map(r=>r.at+12));
  if(n.kind==='timeline')return Math.max(n.settle,...n.items.map(i=>i.at+12));
  // Complex boards, inner motion and video have their own timed reveals: reserve whole lifetime conservatively.
  if(n.kind==='board'||n.kind==='motion'||(n.kind==='photo'&&n.video))return n.end;
  return n.settle;
 }
-export function motionBounds(n:CollageNode):Box{
- if(n.reposition){const a=motionBounds({...n,reposition:undefined}),b=motionBounds({...n,reposition:undefined,box:[...n.reposition.from,n.box[2],n.box[3]]});const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]);return [x,y,Math.max(a[0]+a[2],b[0]+b[2])-x,Math.max(a[1]+a[3],b[1]+b[3])-y];}
+export function motionBounds(n:CollageNode,canvas:Canvas=PORTRAIT):Box{
+ if(n.reposition){const a=motionBounds({...n,reposition:undefined},canvas),b=motionBounds({...n,reposition:undefined,box:[...n.reposition.from,n.box[2],n.box[3]]},canvas);const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]);return [x,y,Math.max(a[0]+a[2],b[0]+b[2])-x,Math.max(a[1]+a[3],b[1]+b[3])-y];}
  const [x,y,w,h]=n.box;
- if(n.kind==='compare')return [0,y,1080,h];
+ if(n.kind==='compare')return [0,y,canvas.width,h];
  const r=Math.abs(n.rotation??0)*Math.PI/180;
  const rw=w*Math.cos(r)+h*Math.sin(r),rh=h*Math.cos(r)+w*Math.sin(r);
  const d=n.entry?.distance??32,dx=n.entry?.kind==='slide-x'?d:0,dy=n.entry?.kind==='slide-y'?d:0;
  // Bounds include translation and rotation at every point of monotone entrance.
  return [x+(w-rw)/2+Math.min(0,dx),y+(h-rh)/2+Math.min(0,dy),rw+Math.abs(dx),rh+Math.abs(dy)];
 }
-export function validateCollage(c:Collage,duration:number):string[]{
+export function validateCollage(c:Collage,duration:number,canvas:Canvas=PORTRAIT):string[]{
  const errors:string[]=[];const fail=(s:string)=>errors.push(s);
  if(!c||typeof c!=='object'||!Array.isArray(c.nodes))return ['collage requires nodes'];
  if(!Number.isInteger(duration)||duration<1)return ['collage duration invalid'];
  if(typeof c.preset!=='string'||!c.preset.trim())fail('collage preset required');
- if(!boxOK(c.captionBox))fail('collage caption box invalid');
+ if(!boxOK(c.captionBox,canvas))fail('collage caption box invalid');
  if(c.background?.file&&!local(c.background.file))fail('background must be a local asset');
  if(c.background?.opacity!==undefined&&(!finite(c.background.opacity)||c.background.opacity<0||c.background.opacity>1))fail('background opacity invalid');
  if(c.captionSize!==undefined&&(!finite(c.captionSize)||c.captionSize<20||c.captionSize>100))fail('caption size invalid');
@@ -86,12 +92,12 @@ export function validateCollage(c:Collage,duration:number):string[]{
  for(const n of c.nodes){
   if(!n||typeof n!=='object'){fail('node must be object');continue;}
   if(typeof n.id!=='string'||!n.id||ids.has(n.id))fail('unique collage node id required');ids.add(n.id);
-  if(!boxOK(n.box)){fail(n.id+': invalid box');continue;}
+  if(!boxOK(n.box,canvas)){fail(n.id+': invalid box');continue;}
   if(![n.at,n.settle,n.end].every(Number.isInteger)||!(0<=n.at&&n.at<=n.settle&&n.settle<n.end&&n.end<=duration))fail(n.id+': invalid timing');
   if(n.rotation!==undefined&&(!finite(n.rotation)||Math.abs(n.rotation)>20))fail(n.id+': rotation limited to ±20 degrees');
   if(!['primary','support','decoration'].includes(n.role)||typeof n.meaning!=='string'||!n.meaning.trim())fail(n.id+': role/meaning required');
   if(n.entry&&(!['none','fade','slide-x','slide-y','scale','wipe-x'].includes(n.entry.kind)||(n.entry.distance!==undefined&&(!finite(n.entry.distance)||Math.abs(n.entry.distance)>300))))fail(n.id+': invalid entrance');
-  if(n.reposition){const p=n.reposition;if(!Array.isArray(p.from)||!boxOK([...p.from,n.box[2],n.box[3]])||![p.at,p.settle].every(Number.isInteger)||!(n.settle<=p.at&&p.at<p.settle&&p.settle<n.end))fail(n.id+': reposition must follow entrance and remain on canvas');}
+  if(n.reposition){const p=n.reposition;if(!Array.isArray(p.from)||!boxOK([...p.from,n.box[2],n.box[3]],canvas)||![p.at,p.settle].every(Number.isInteger)||!(n.settle<=p.at&&p.at<p.settle&&p.settle<n.end))fail(n.id+': reposition must follow entrance and remain on canvas');}
   try{
    if(n.kind==='text'){
     if(typeof n.text!=='string'||!n.text.trim()||n.text.length>160)fail(n.id+': short text required');
@@ -99,6 +105,29 @@ export function validateCollage(c:Collage,duration:number):string[]{
     for(const key of ['lineHeight','padding','stroke','letterSpacing','scaleX','fontWeight'] as const)if(n.style?.[key]!==undefined&&!finite(n.style[key]))fail(n.id+': nonfinite type style');
     if(n.inkReveal){const p=n.inkReveal;if(!p.outlineColor||![p.at,p.settle].every(Number.isInteger)||!(n.settle<=p.at&&p.at<p.settle&&p.settle<n.end))fail(n.id+': ink fill must follow title entrance');}
     if(n.style.scaleX!==undefined&&(n.style.scaleX<.6||n.style.scaleX>1.5))fail(n.id+': scaleX must be0.6..1.5');
+   }else if(n.kind==='evidence'){
+    if(!local(n.file)||!n.publisher?.trim()||!n.published?.trim()||!/^https?:\/\//.test(n.sourceUrl))fail(n.id+': evidence source identity required');
+    if(typeof n.publisher==='string'&&typeof n.published==='string'&&labelWidth(n.publisher+' · '+n.published,28)>n.box[2]-24)fail(n.id+': evidence identity too long for header');
+    if(![n.imageWidth,n.imageHeight,n.crop?.x,n.crop?.y,n.crop?.width,n.crop?.height].every(finite))fail(n.id+': finite evidence dimensions required');
+    else try{evidenceCamera(n.imageWidth,n.imageHeight,n.crop,0);}catch{fail(n.id+': evidence crop outside source');}
+    if(![n.focusAt,n.zoomFrames].every(Number.isInteger)||n.focusAt<n.settle+12||n.zoomFrames<12||n.focusAt+n.zoomFrames>=n.end)fail(n.id+': evidence needs whole-page hold then continuous zoom');
+    if(n.box[3]<240)fail(n.id+': evidence viewport too short');
+    if(!Array.isArray(n.marks))fail(n.id+': evidence marks required');
+    else for(const m of n.marks)if(![m.x,m.y,m.width,m.height].every(finite)||m.x<0||m.y<0||m.width<=0||m.height<=0||m.x+m.width>n.imageWidth||m.y+m.height>n.imageHeight||!Number.isInteger(m.at)||m.at<n.focusAt+n.zoomFrames||m.at+16>=n.end)fail(n.id+': evidence mark must follow zoom and stay in source');
+   }else if(n.kind==='table'){
+    if(!Array.isArray(n.headers)||n.headers.length<2||n.headers.length>5||n.headers.some(v=>typeof v!=='string'||!v.trim()))fail(n.id+': table needs 2..5 headers');
+    if(!Array.isArray(n.columnWidths)||n.columnWidths.length!==n.headers.length||n.columnWidths.some(v=>!finite(v)||v<=0)||Math.abs(n.columnWidths.reduce((a,b)=>a+b,0)-1)>.001)fail(n.id+': table widths must sum to one');
+    if(!finite(n.fontSize)||n.fontSize<28||n.fontSize>64||!n.source?.trim())fail(n.id+': table readable font/source required');
+    if(!Array.isArray(n.rows)||n.rows.length<1||n.rows.length>6)fail(n.id+': table needs 1..6 rows');
+    else {for(const [i,row] of n.rows.entries()){
+     if(!Array.isArray(row.cells)||row.cells.length!==n.headers.length||row.cells.some(v=>typeof v!=='string'||!v.trim()))fail(n.id+': table cell count/content');
+     if(!Number.isInteger(row.at)||row.at<n.settle||row.at+12>=n.end||(i>0&&row.at<n.rows[i-1].at+12))fail(n.id+': table row reveal timing');
+     for(const [j,cell] of row.cells.entries())if(labelWidth(cell,n.fontSize)>(n.box[2]*n.columnWidths[j]-32)*1.9)fail(n.id+': table cell too long; split content');
+    }
+    if(n.box[3]<n.rows.length*(n.fontSize*2.6+33)+n.fontSize*1.3+32+60)fail(n.id+': table too dense; paginate');
+    if(labelWidth(n.source,24)>n.box[2]-28)fail(n.id+': table source too long');
+    for(const [j,header] of n.headers.entries())if(labelWidth(header,n.fontSize)>n.box[2]*n.columnWidths[j]-32)fail(n.id+': table header too long');
+    }
    }else if(n.kind==='photo'){
     if(!local(n.file))fail(n.id+': photo asset required');
     if(n.fit&&!['contain','cover'].includes(n.fit))fail(n.id+': invalid media fit');
@@ -162,12 +191,13 @@ export function validateCollage(c:Collage,duration:number):string[]{
  if(c.captionOverlay&&(!Array.isArray(c.captionOverlay.nodeIds)||!c.captionOverlay.reason?.trim()||c.captionOverlay.nodeIds.some(id=>!ids.has(id)||c.nodes.find(n=>n.id===id)?.kind==='text')))fail('caption overlay must name non-text nodes and explain empty placement area');
  if(errors.length)return errors;
  for(const n of c.nodes){
-  if(n.role!=='decoration'&&!c.captionOverlay?.nodeIds.includes(n.id)&&rectOverlap(motionBounds(n),c.captionBox))fail(n.id+': entrance/rotation crosses caption safe area');
+  if(canvas.width>canvas.height&&n.kind!=='compare'&&!boxOK(motionBounds(n,canvas),canvas))fail(n.id+': landscape motion leaves canvas');
+  if(n.role!=='decoration'&&!c.captionOverlay?.nodeIds.includes(n.id)&&rectOverlap(motionBounds(n,canvas),c.captionBox))fail(n.id+': entrance/rotation crosses caption safe area');
   for(const b of c.nodes){
    if(n.id>=b.id||Math.max(n.at,b.at)>=Math.min(n.end,b.end))continue;
    const group=n.group&&n.group===b.group;
    const allow=overlaps.some(o=>(o.a===n.id&&o.b===b.id)||(o.b===n.id&&o.a===b.id));
-   if(rectOverlap(motionBounds(n),motionBounds(b))&&!group&&!allow&&n.role!=='decoration'&&b.role!=='decoration')fail(n.id+'/'+b.id+': occupied regions collide');
+   if(rectOverlap(motionBounds(n,canvas),motionBounds(b,canvas))&&!group&&!allow&&n.role!=='decoration'&&b.role!=='decoration')fail(n.id+'/'+b.id+': occupied regions collide');
    if(n.focus!==false&&b.focus!==false&&!group&&Math.max(n.at,b.at)<Math.min(movingEnd(n),movingEnd(b)))fail(n.id+'/'+b.id+': competing motion focus');
   }
  }
@@ -178,16 +208,17 @@ const TextNode:React.FC<{n:Extract<CollageNode,{kind:'text'}>;frame:number}>=({n
 };
 const badgeScale=(p:number)=>{const x=p-1;return .6+.4*(1+3*x*x*x+2*x*x);};
 const Comparison:React.FC<{n:Extract<CollageNode,{kind:'compare'}>;frame:number}>=({n,frame})=>{
+ const canvas=useCanvas();
  const [,,w,h]=n.box;const badge=n.badgeSize;const hTitle=n.variant==='hero'?h*.39:h*.33;
  return <div style={{width:w,height:h,position:'relative',fontFamily:n.fontFamily??serif}}>{[n.left,n.right].map((s,i)=>{
   const p=ease(progress(frame,i?n.rightAt:n.leftAt,i?n.rightSettle:n.leftSettle));
-  return <div key={i} style={{position:'absolute',left:i?w/2:0,top:0,width:w/2,height:h,transform:`translateX(${(i?1:-1)*(1-p)*1080}px)`,background:`linear-gradient(${i?270:90}deg,#00000033,transparent 78%),${s.color}`,color:'#fffbed',textAlign:'center',paddingTop:n.variant==='hero'?h*.185:h*.23,boxSizing:'border-box'}}><div style={{height:hTitle,fontFamily:sans,fontSize:n.titleSize,fontWeight:400,lineHeight:1.12,whiteSpace:'pre-line'}}>{s.title}</div><div style={{fontSize:n.detailSize,fontWeight:700,lineHeight:1.2,whiteSpace:'pre-line',padding:'0 12px'}}>{s.detail}</div></div>;
+  return <div key={i} style={{position:'absolute',left:i?w/2:0,top:0,width:w/2,height:h,transform:`translateX(${(i?1:-1)*(1-p)*canvas.width}px)`,background:`linear-gradient(${i?270:90}deg,#00000033,transparent 78%),${s.color}`,color:'#fffbed',textAlign:'center',paddingTop:n.variant==='hero'?h*.185:h*.23,boxSizing:'border-box'}}><div style={{height:hTitle,fontFamily:sans,fontSize:n.titleSize,fontWeight:400,lineHeight:1.12,whiteSpace:'pre-line'}}>{s.title}</div><div style={{fontSize:n.detailSize,fontWeight:700,lineHeight:1.2,whiteSpace:'pre-line',padding:'0 12px'}}>{s.detail}</div></div>;
  })}<div style={{position:'absolute',width:badge,height:badge,left:(w-badge)/2,top:(h-badge)/2,borderRadius:'50%',background:n.badgeColor??'#ecc84b',border:`${Math.max(4,badge*.035)}px solid #211b12`,boxSizing:'border-box',boxShadow:'3px 6px 0 #0009',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:serif,fontSize:badge*.65,color:'#15120c',opacity:progress(frame,n.relationAt,n.relationSettle),transform:`rotate(${n.badgeRotation??-8}deg) scale(${badgeScale(progress(frame,n.relationAt,n.relationSettle))})`}}>{n.relation}</div></div>;
 };
 const Icon:React.FC<{n:Extract<CollageNode,{kind:'icon'}>}>=({n})=><div style={{width:'100%',height:'100%',borderRadius:28,background:n.tile,boxShadow:'8px 12px 0 #17140c',position:'relative'}}><svg width="100%" height="100%" viewBox="0 0 300 300" aria-label={n.symbol} style={{color:n.ink??'#18140f'}}>{n.symbol==='wallet'?<g fill="none" stroke="currentColor" strokeWidth="14" strokeLinejoin="round"><rect x="60" y="96" width="180" height="132" rx="14"/><path d="M61 123H237M64 96V81Q64 69 81 69H222Q237 69 237 84V111"/><circle cx="211" cy="164" r="7" fill="currentColor"/></g>:n.symbol==='ballot'?<g fill="none" stroke="currentColor" strokeWidth="12" strokeLinejoin="round" strokeLinecap="round"><path d="M73 140L51 184V244H247V184L225 140H73ZM51 184H247M117 152H184"/><path d="M112 135L84 73L178 36L207 107L148 131"/><path d="M115 79L139 95L170 55"/></g>:<g fill="none" stroke="currentColor" strokeWidth="12" strokeLinejoin="round" strokeLinecap="round"><rect x="55" y="110" width="192" height="130" rx="12"/><path d="M98 61L151 111L204 61"/></g>}</svg>{n.caption&&<div style={{position:'absolute',left:12,top:-50,padding:'10px 20px',background:n.captionColor??'#bb2d20',font:`bold 64px ${sans}`,color:'#fff7dc',transform:'rotate(-5deg)',boxShadow:'4px 6px #0008'}}>{n.caption}</div>}</div>;
 const Timeline:React.FC<{n:Extract<CollageNode,{kind:'timeline'}>;frame:number}>=({n,frame})=><div style={{height:'100%',position:'relative',fontFamily:serif}}><div style={{position:'absolute',left:15,right:15,top:75,height:5,background:n.color??'#1e1c14'}}/>{n.items.map((i,k)=><div key={k} style={{position:'absolute',left:`${k*100/(n.items.length-1)}%`,top:0,width:145,marginLeft:k===0?0:k===n.items.length-1?-145:-72,textAlign:'center',opacity:progress(frame,i.at,i.at+12)}}><span style={{fontSize:n.fontSize,background:'#f0e7ce',padding:'3px 9px',border:'1px solid #2c271d'}}>{i.label}</span><div style={{margin:'22px auto 14px',width:14,height:14,background:'#15120c',borderRadius:'50%'}}/><div style={{fontSize:n.fontSize*.7,fontWeight:700}}>{i.detail}</div></div>)}</div>;
 export const CollageStage:React.FC<{data:Collage;frame:number;duration:number}>=({data,frame,duration})=>{
- const errors=validateCollage(data,duration);if(errors.length)throw Error(errors.join('; '));
+ const canvas=useCanvas();const errors=validateCollage(data,duration,canvas);if(errors.length)throw Error(errors.join('; '));
  return <AbsoluteFill>{data.background&&<AbsoluteFill style={{background:data.background.color,opacity:data.background.opacity??1}}>{data.background.file&&<Img src={staticFile(data.background.file)} style={{width:'100%',height:'100%',objectFit:'cover'}}/>}</AbsoluteFill>}{data.nodes.map(n=>{
  if(frame<n.at||frame>=n.end)return null;
  const q=ease(progress(frame,n.at,n.settle)),kind=n.entry?.kind??'none',distance=n.entry?.distance??32;
@@ -195,6 +226,11 @@ export const CollageStage:React.FC<{data:Collage;frame:number;duration:number}>=
  let child:React.ReactNode;
  if(n.kind==='text')child=<TextNode n={n} frame={frame}/>;
  else if(n.kind==='compare')child=<Comparison n={n} frame={frame}/>;
+ else if(n.kind==='evidence'){
+  const camera=evidenceCamera(n.imageWidth,n.imageHeight,n.crop,(frame-n.focusAt)/n.zoomFrames,{width:w,startHeight:h-70,endHeight:h-70});
+  child=<div style={{width:w,height:h,background:'#f6efd9'}}><div style={{height:70,padding:12,boxSizing:'border-box',font:'28px Arial',background:'#22211f',color:'white'}}>{n.publisher} · {n.published}</div><div style={{position:'relative',width:w,height:h-70,overflow:'hidden'}}><div style={{position:'absolute',width:n.imageWidth,height:n.imageHeight,transformOrigin:'0 0',transform:`translate(${camera.x}px,${camera.y}px) scale(${camera.scale})`}}><Img src={staticFile(n.file)} style={{width:n.imageWidth,height:n.imageHeight}}/>{n.marks.map((m,i)=><div key={i} style={{position:'absolute',left:m.x,top:m.y,width:m.width*progress(frame,m.at,m.at+16),height:m.height,background:'#ffd934',opacity:.5,mixBlendMode:'multiply'}}/>)}</div></div></div>;
+ }
+ else if(n.kind==='table')child=<div style={{width:w,height:h,fontFamily:sans,fontSize:n.fontSize,background:'#f6efd9',boxSizing:'border-box'}}><div style={{display:'grid',gridTemplateColumns:n.columnWidths.map(v=>`${v*100}%`).join(' '),background:'#29251f',color:'#fff6dc'}}>{n.headers.map((v,i)=><div key={i} style={{padding:16,fontWeight:700,lineHeight:1.3}}>{v}</div>)}</div>{n.rows.map((r,i)=><div key={i} style={{display:'grid',gridTemplateColumns:n.columnWidths.map(v=>`${v*100}%`).join(' '),opacity:progress(frame,r.at,r.at+12),background:i%2?'#e8ddc4':'#f6efd9',borderBottom:'1px solid #baae95',minHeight:n.fontSize*2.6+33}}>{r.cells.map((v,j)=><div key={j} style={{padding:16,lineHeight:1.3,overflowWrap:'anywhere'}}>{v}</div>)}</div>)}<div style={{padding:14,fontSize:24,lineHeight:1.3}}>{n.source}</div></div>;
  else if(n.kind==='entity-item')child=<div style={{display:'flex',alignItems:'center',gap:24,padding:24,boxSizing:'border-box',width:w,height:h,background:'#f6efd9',border:'2px solid #554b38',fontFamily:serif}}><div style={{flex:1,minWidth:0}}><div style={{fontSize:n.fontSize??40,fontWeight:700,lineHeight:1.2}}>{n.name}</div><div style={{fontSize:n.detailSize??28,lineHeight:1.3,marginTop:8,overflowWrap:'anywhere'}}>{n.detail}</div></div><Img src={staticFile(n.image.file)} alt={n.image.identity} style={{width:n.imageWidth??180,height:n.imageWidth??180,objectFit:'contain',flexShrink:0}}/></div>;
  else if(n.kind==='icon')child=<Icon n={n}/>;
  else if(n.kind==='timeline')child=<Timeline n={n} frame={frame}/>;

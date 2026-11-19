@@ -6,6 +6,7 @@ p=pathlib.Path(__file__).resolve().parent
 try: data=json.loads(pathlib.Path(args.file).read_text())
 except (OSError,ValueError) as exc:sys.exit(str(exc))
 errors=[]
+if data.get("format","portrait") not in ("portrait","landscape"):errors.append("Unknown format")
 def err(message): errors.append(message)
 for field in ('masthead','eyebrow'):
  if not isinstance(data.get(field),str):err(f'{field} must be a string')
