@@ -14,7 +14,6 @@ const progress=(f:number,at:number,n=15)=>clamp((f-at)/n);
 const ease=(v:number)=>1-Math.pow(1-v,3);
 const ink='#26231e';
 const paper='#fff9e8';
-const root:CSSProperties={position:'relative',width:900,height:900,color:ink,fontFamily:'Arial, "Noto Sans CJK SC", sans-serif',overflow:'hidden'};
 const sheet:CSSProperties={background:paper,boxShadow:'0 12px 22px #201a1433',border:'2px solid #302819'};
 const local=(s:unknown)=>typeof s==='string'&&s.trim().length>0&&!/^(?:[a-z][a-z0-9+.-]*:|\/|\\|\.\.?|public\/)/i.test(s)&&!s.includes('\\')&&!/[\x00-\x1f\x7f]/.test(s)&&!s.split('/').some(part=>part==='..'||part==='.');
 const textOK=(s:unknown,max:number)=>typeof s==='string'&&s.trim().length>0&&s.length<=max;
@@ -71,7 +70,7 @@ export function validatePaper(spec:PaperSpec,duration:number):string[]{
 
 const Entry:React.FC<{p:number;children:React.ReactNode;style?:CSSProperties}>=({p,children,style})=><div style={{opacity:p,transform:`translateY(${(1-ease(p))*32}px) rotate(${(1-ease(p))*-3}deg)`,...style}}>{children}</div>;
 
-function Calendar({d,f}:{d:Extract<PaperSpec,{effect:'calendar-flip'}>['data'];f:number}){
+function Calendar({d,f,wide=false}:{d:Extract<PaperSpec,{effect:'calendar-flip'}>['data'];f:number;wide?:boolean}){
   const count=Math.min(12,Math.abs(d.to-d.from));
   const t=clamp((f-d.start)/(d.end-d.start))*count;
   const index=Math.min(count-1,Math.floor(t));
@@ -79,6 +78,27 @@ function Calendar({d,f}:{d:Extract<PaperSpec,{effect:'calendar-flip'}>['data'];f
   const value=(i:number)=>Math.round(d.from+(d.to-d.from)*i/count);
   const current=value(index), next=value(index+1);
   const done=f>=d.end;
+  if(wide){
+    const halfH=190;
+    const face=(n:number,half:'top'|'bottom',extra:CSSProperties={})=><div style={{position:'absolute',left:0,top:half==='top'?0:halfH,width:640,height:halfH,overflow:'hidden',background:paper,backfaceVisibility:'hidden',...extra}}><div style={{position:'absolute',top:half==='top'?0:-halfH,width:640,height:halfH*2,display:'flex',alignItems:'center',justifyContent:'center',fontSize:Math.abs(n)>9999?128:172,fontWeight:900,fontVariantNumeric:'tabular-nums'}}>{n}</div></div>;
+    return <>
+      <div style={{...sheet,position:'absolute',left:130,top:44,width:640,height:552,borderRadius:12,overflow:'hidden'}}>
+        <div style={{height:88,background:'#a33027',color:paper,fontSize:36,fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center'}}>{d.unit}</div>
+        <div style={{position:'relative',height:halfH*2,perspective:1400}}>
+          {face(done?d.to:next,'top')}{face(done?d.to:current,'bottom')}
+          {!done&&phase<0.5&&face(current,'top',{transformOrigin:'center bottom',transform:`rotateX(${-phase*180}deg)`,filter:`brightness(${1-phase*0.4})`})}
+          {!done&&phase>=0.5&&face(next,'bottom',{transformOrigin:'center top',transform:`rotateX(${(1-phase)*180}deg)`,filter:`brightness(${0.8+phase*0.2})`})}
+          <div style={{position:'absolute',top:halfH-1,width:'100%',height:2,background:'#4b403844'}}/>
+        </div>
+        <div style={{height:84,display:'flex',alignItems:'center',justifyContent:'center',fontSize:22}}>时间流逝示意 · 翻页中间值非实测状态</div>
+      </div>
+      <div style={{...sheet,position:'absolute',left:840,top:148,width:630,padding:'36px 40px',boxSizing:'border-box'}}>
+        <div style={{fontSize:24,letterSpacing:2,color:'#a33027',fontWeight:700}}>{d.unit}</div>
+        <div style={{fontSize:62,fontWeight:900,marginTop:16,fontVariantNumeric:'tabular-nums'}}>{d.from} → {done?d.to:current}</div>
+        <div style={{fontSize:26,lineHeight:1.4,marginTop:22,color:'#4a4236'}}>时间流逝示意 · 翻页中间值非实测状态</div>
+      </div>
+    </>;
+  }
   const face=(n:number,half:'top'|'bottom',extra:CSSProperties={})=><div style={{position:'absolute',left:0,top:half==='top'?0:220,width:650,height:220,overflow:'hidden',background:paper,backfaceVisibility:'hidden',...extra}}><div style={{position:'absolute',top:half==='top'?0:-220,width:650,height:440,display:'flex',alignItems:'center',justifyContent:'center',fontSize:Math.abs(n)>9999?138:190,fontWeight:900,fontVariantNumeric:'tabular-nums'}}>{n}</div></div>;
   return <div style={{...sheet,position:'absolute',left:125,top:120,width:650,height:650,borderRadius:12,overflow:'hidden'}}>
     <div style={{height:100,background:'#a33027',color:paper,fontSize:38,display:'flex',alignItems:'center',justifyContent:'center'}}>{d.unit}</div>
@@ -92,11 +112,61 @@ function Calendar({d,f}:{d:Extract<PaperSpec,{effect:'calendar-flip'}>['data'];f
   </div>;
 }
 
-export const PaperMotion:React.FC<{spec:PaperSpec;frame:number;duration:number}>=({spec,frame,duration})=>{
+export const PaperMotion:React.FC<{spec:PaperSpec;frame:number;duration:number;wide?:boolean}>=({spec,frame,duration,wide=false})=>{
   const errors=validatePaper(spec,duration);
   if(errors.length)throw new Error(`Invalid ${spec?.effect}: ${errors.join('; ')}`);
   if(!Number.isFinite(frame))throw new Error('PaperMotion frame must be finite');
   const f=Math.max(0,Math.min(duration-1,frame));
+  const root:CSSProperties={position:'relative',width:wide?1600:900,height:wide?640:900,color:ink,fontFamily:'Arial, "Noto Sans CJK SC", sans-serif',overflow:'hidden'};
+
+  if(wide){
+    let wideContent:React.ReactNode;
+    switch(spec.effect){
+      case 'chapter-tint':{const d=spec.data;wideContent=<div style={{position:'absolute',inset:0,background:d.color,opacity:d.opacity*progress(f,d.at,d.duration),pointerEvents:'none'}}/>;break;}
+      case 'calendar-flip':wideContent=<Calendar d={spec.data} f={f} wide/>;break;
+      case 'film-frame':{
+        const d=spec.data,p=progress(f,d.in);
+        const holes=(side:'left'|'right')=><div style={{position:'absolute',[side]:14,top:18,bottom:18,display:'flex',flexDirection:'column',justifyContent:'space-between'}}>{Array.from({length:11},(_,i)=><div key={i} style={{width:22,height:26,borderRadius:4,background:'#e8dfc9'}}/>)}</div>;
+        wideContent=<Entry p={p} style={{position:'absolute',left:48,top:42,width:1504,height:556,display:'flex',gap:36,alignItems:'center'}}>
+          <div style={{position:'relative',width:950,height:556,padding:'36px 52px',background:'#201f1c',boxSizing:'border-box',boxShadow:'0 15px 25px #0004',flexShrink:0}}>{holes('left')}{holes('right')}
+            <div style={{width:'100%',height:'100%',background:'#eee6d6'}}>{d.media.type==='image'?<Img src={staticFile(d.media.src)} style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<Freeze frame={Math.floor(Math.max(0,Math.min(f,d.out)-d.in))}><OffthreadVideo src={staticFile(d.media.src)} muted style={{width:'100%',height:'100%',objectFit:'contain'}}/></Freeze>}</div>
+          </div>
+          <div style={{...sheet,flex:1,padding:'32px 30px',boxSizing:'border-box'}}>
+            <div style={{fontSize:32,fontWeight:800,lineHeight:1.3,overflowWrap:'anywhere'}}>{d.label}</div>
+            <div style={{fontSize:24,marginTop:18,lineHeight:1.35,overflowWrap:'anywhere'}}>来源：{d.source}</div>
+            <div style={{fontSize:20,marginTop:18,color:'#6d6253'}}>胶片边框为装饰，不表示档案认证</div>
+          </div>
+        </Entry>;break;}
+      case 'keyword':{
+        const d=spec.data;
+        wideContent=<div style={{position:'absolute',inset:'42px 64px'}}>
+          <div style={{fontSize:36,fontWeight:700,marginBottom:28}}>{d.subject}</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(2, 1fr)',gap:'28px 40px'}}>
+            {d.words.map((w,i)=><Entry key={i} p={progress(f,w.at)}><div style={{...sheet,padding:'26px 30px',fontSize:40,fontWeight:800,lineHeight:1.25,overflowWrap:'anywhere',borderLeft:`16px solid ${w.color}`,transform:`rotate(${w.rotation}deg)`}}>{w.text}</div></Entry>)}
+          </div>
+        </div>;break;}
+      case 'icon-metaphor':{
+        const d=spec.data;
+        wideContent=<Entry p={progress(f,d.at)} style={{position:'absolute',left:110,top:62,width:1380}}>
+          <div style={{...sheet,padding:'36px 48px',display:'flex',alignItems:'center',gap:48,boxSizing:'border-box'}}>
+            <Img src={staticFile(d.icon)} style={{width:440,height:380,objectFit:'contain',flexShrink:0}}/>
+            <div>
+              <div style={{fontSize:38,fontWeight:800,overflowWrap:'anywhere'}}>{d.meaning}</div>
+              <div style={{fontSize:29,lineHeight:1.42,marginTop:20,overflowWrap:'anywhere'}}>{d.caption}</div>
+              <div style={{fontSize:23,color:'#805120',marginTop:26}}>视觉隐喻 · 非数据或真实事件证据</div>
+            </div>
+          </div>
+        </Entry>;break;}
+      case 'date-tiles':{
+        const d=spec.data;const [y,m,day]=d.date.split('-');const parts=d.format==='zh'?[[y,'年'],[m,'月'],[day,'日']]:[[y,'YEAR'],[m,'MONTH'],[day,'DAY']];
+        wideContent=<div style={{position:'absolute',left:160,top:128,width:1280}}>
+          <div style={{display:'flex',gap:36,justifyContent:'center'}}>{parts.map(([v,label],i)=><Entry key={i} p={progress(f,d.at+i*6)} style={{width:i===0?480:360}}><div style={{...sheet,textAlign:'center',padding:'40px 12px'}}><div style={{fontSize:96,fontWeight:900,fontVariantNumeric:'tabular-nums'}}>{v}</div><div style={{fontSize:32,marginTop:16}}>{label}</div></div></Entry>)}</div>
+          <div style={{fontSize:30,textAlign:'center',marginTop:34,opacity:progress(f,d.at+12)}}>{d.format==='zh'?`${y}年${Number(m)}月${Number(day)}日`:`${y}-${m}-${day} · YYYY-MM-DD`}</div>
+        </div>;break;}
+    }
+    return <div data-layout="wide" style={root}>{wideContent}</div>;
+  }
+
   let content:React.ReactNode;
   switch(spec.effect){
     case 'chapter-tint':{const d=spec.data;content=<div style={{position:'absolute',inset:0,background:d.color,opacity:d.opacity*progress(f,d.at,d.duration),pointerEvents:'none'}}/>;break;}

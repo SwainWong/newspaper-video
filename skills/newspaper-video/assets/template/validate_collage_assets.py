@@ -17,6 +17,9 @@ def check(data,root):
   for n in c.get('nodes',[]):
    if n.get('kind') in ('photo','evidence'):files.append(n.get('file'))
    if n.get('kind')=='entity-item':files.append(n.get('image',{}).get('file'))
+   if n.get('kind')=='relations':
+    for s in n.get('steps',[]):
+     if isinstance(s,dict) and s.get('image'):files.append(s.get('image'))
    if n.get('kind')=='motion':
     spec=n.get('spec',{});d=spec.get('data',{})
     if spec.get('effect')=='film-frame':files.append(d.get('media',{}).get('src'))

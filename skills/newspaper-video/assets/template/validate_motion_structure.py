@@ -5,6 +5,9 @@ EFFECTS={'split','stage-curve','checklist','market-line','threshold','chapter-ti
 LEGACY=('images','visualBeats','analysis','editorial','comparison','metric','counter','metricBeats','nestedNotes','timeline','detail')
 def check(data, root):
  errors=[];ids=set();duration=max((s.get('end',0) for s in data.get('scenes',[])),default=0)
+ fmt=data.get('format','portrait')
+ W,H=(1920,1080) if fmt=='landscape' else (1080,1920)
+ min_y,max_y=(130,895) if fmt=='landscape' else (340,1430)
  def fail(message):errors.append(message)
  def asset(file):
   if not isinstance(file,str) or not file or Path(file).is_absolute() or '..' in Path(file).parts or '\\' in file:return False
@@ -33,11 +36,11 @@ def check(data, root):
    a,b=e.get('start'),e.get('end')
    if type(a)!=int or type(b)!=int or not 0<=a<b<=s['end']-s['start']:fail('motion interval outside scene');continue
    box=e.get('box',[])
-   if not isinstance(box,list) or len(box)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) for v in box) or min(box)<0 or min(box[2:])<=0 or box[0]+box[2]>1080 or box[1]+box[3]>1920:fail('invalid motion box');continue
+   if not isinstance(box,list) or len(box)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) for v in box) or min(box)<0 or min(box[2:])<=0 or box[0]+box[2]>W or box[1]+box[3]>H:fail('invalid motion box');continue
    if not isinstance(e.get('data'),dict):fail('motion data must be object');continue
    if effect!='chapter-tint':
     if any(s.get(k) for k in LEGACY) or s.get('layout')=='impact' or s.get('kind')=='brand':fail('motion content cannot overlay legacy content/brand')
-    if box[1]<340 or box[1]+box[3]>1430:fail('foreground box must avoid title and caption regions (y340..1430)')
+    if box[1]<min_y or box[1]+box[3]>max_y:fail(f'foreground box must avoid title and caption regions (y{min_y}..{max_y})')
     for other in occupied:
      x,y,w,h=other['box'];xx,yy,ww,hh=box
      if max(a,other['start'])<min(b,other['end']) and max(x,xx)<min(x+w,xx+ww) and max(y,yy)<min(y+h,yy+hh):fail('overlapping motion boxes')
@@ -57,4 +60,8 @@ def check(data, root):
     if analysis.get('type')=='evidence':
      d=analysis['data'];a=s['start']+d['focusAt']-12;b=s['start']+d['focusAt']+d.get('zoomFrames',24)
      if max(t['start'],a)<min(t['end'],b):fail('transition overlaps actual evidence camera move')
+    for n in (s.get('collage') or {}).get('nodes',[]):
+     if isinstance(n,dict) and n.get('kind')=='evidence' and type(n.get('focusAt'))==int and type(n.get('zoomFrames'))==int:
+      a=s['start']+max(0,n['focusAt']-12);b=s['start']+n['focusAt']+n['zoomFrames']
+      if max(t['start'],a)<min(t['end'],b):fail('transition overlaps actual evidence camera move')
  return errors

@@ -1,0 +1,594 @@
+{
+  "format": "landscape",
+  "fps": 30,
+  "canvas": [1920, 1080],
+  "captionSafeDefault": [160, 900, 1520, 130],
+  "fixtures": [
+    {
+      "id": "photo",
+      "durationFrames": 150,
+      "sampleFrame": 60,
+      "portraitCounterpart": "building-portrait-headline",
+      "description": "Spring double-tape hero photo with badge label, broadsheet headline strip and side thesis",
+      "collage": {
+        "preset": "wide-hook-photo-headline",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "heading",
+            "kind": "text",
+            "box": [80, 118, 1760, 86],
+            "at": 0,
+            "settle": 0,
+            "end": 150,
+            "role": "support",
+            "focus": false,
+            "meaning": "Establish episode topic banner",
+            "text": "LANDSCAPE · SPRING PHOTO AND CONTEXT",
+            "style": {"fontSize": 52, "background": "#dac17c", "padding": 14}
+          },
+          {
+            "id": "photo",
+            "kind": "photo",
+            "box": [100, 224, 900, 576],
+            "at": 0,
+            "settle": 18,
+            "end": 150,
+            "rotation": -1.8,
+            "entry": {"kind": "spring", "distance": 48},
+            "role": "primary",
+            "meaning": "Primary subject visual hook",
+            "file": "template-example.svg",
+            "fit": "contain",
+            "attachment": "double-tape",
+            "label": "SUBJECT HOOK",
+            "labelStyle": "badge"
+          },
+          {
+            "id": "context",
+            "kind": "text",
+            "box": [1120, 270, 680, 420],
+            "at": 22,
+            "settle": 38,
+            "end": 150,
+            "entry": {"kind": "slide-x", "distance": 60},
+            "role": "primary",
+            "meaning": "Core question beside subject photo",
+            "text": "One clear subject.\nOne sharp question.",
+            "style": {"fontSize": 64, "lineHeight": 1.18}
+          }
+        ]
+      }
+    },
+    {
+      "id": "table",
+      "durationFrames": 150,
+      "sampleFrame": 80,
+      "portraitCounterpart": "podium-trade-and-photo",
+      "description": "Wide multi-column comparison table with sequential row reveals and provenance footer",
+      "collage": {
+        "preset": "wide-comparison-table",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "heading",
+            "kind": "text",
+            "box": [80, 118, 1760, 86],
+            "at": 0,
+            "settle": 0,
+            "end": 150,
+            "role": "support",
+            "focus": false,
+            "meaning": "Frame table comparison",
+            "text": "COMPARE CLAIMS WITH VERIFIED EVIDENCE",
+            "style": {"fontSize": 52, "background": "#dac17c", "padding": 14}
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "box": [100, 220, 1720, 610],
+            "at": 0,
+            "settle": 0,
+            "end": 150,
+            "role": "primary",
+            "meaning": "Structured claim-by-evidence matrix",
+            "headers": ["Question", "Evidence", "Status"],
+            "columnWidths": [0.32, 0.42, 0.26],
+            "fontSize": 32,
+            "source": "Synthetic fixture — no factual claims",
+            "rows": [
+              {"cells": ["What changed?", "Original filing", "Observed"], "at": 20},
+              {"cells": ["Why changed?", "Follow-up record", "Unresolved"], "at": 45}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "timeline",
+      "durationFrames": 150,
+      "sampleFrame": 95,
+      "portraitCounterpart": "photo-timeline-question",
+      "description": "Pinned slanted photo paired with 4-anchor chronological timeline and closing question",
+      "collage": {
+        "preset": "wide-photo-timeline-question",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "photo",
+            "kind": "photo",
+            "box": [90, 180, 560, 610],
+            "at": 0,
+            "settle": 16,
+            "end": 150,
+            "rotation": -2.5,
+            "entry": {"kind": "spring", "distance": 42},
+            "role": "primary",
+            "meaning": "Archival subject anchor",
+            "file": "template-example.svg",
+            "fit": "contain",
+            "attachment": "pin",
+            "label": "CHRONOLOGY",
+            "labelStyle": "badge"
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "box": [730, 210, 1100, 300],
+            "at": 18,
+            "settle": 28,
+            "end": 150,
+            "role": "primary",
+            "meaning": "Sequential dated milestones",
+            "fontSize": 38,
+            "items": [
+              {"label": "STEP 1", "detail": "Initial filing", "at": 30},
+              {"label": "STEP 2", "detail": "Policy shift", "at": 52},
+              {"label": "STEP 3", "detail": "Market test", "at": 74},
+              {"label": "STEP 4", "detail": "Open question", "at": 96}
+            ]
+          },
+          {
+            "id": "question",
+            "kind": "text",
+            "box": [730, 560, 1100, 220],
+            "at": 112,
+            "settle": 126,
+            "end": 150,
+            "entry": {"kind": "slide-y", "distance": 36},
+            "role": "primary",
+            "meaning": "Closing analytical question",
+            "text": "Who absorbs the cost next?",
+            "style": {"fontSize": 66, "color": "#b92729", "fontWeight": 800}
+          }
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "durationFrames": 150,
+      "sampleFrame": 90,
+      "portraitCounterpart": "meeting-versus-portraits",
+      "description": "Pinned subject photo alongside a container-clipped hero VS comparison card",
+      "collage": {
+        "preset": "wide-versus-portraits-hero",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "heading",
+            "kind": "text",
+            "box": [80, 118, 1760, 86],
+            "at": 0,
+            "settle": 0,
+            "end": 150,
+            "role": "support",
+            "focus": false,
+            "meaning": "Comparison headline",
+            "text": "TWO SIDES · CONTAINER-SCOPED COMPARISON",
+            "style": {"fontSize": 52, "background": "#dac17c", "padding": 14}
+          },
+          {
+            "id": "subject-photo",
+            "kind": "photo",
+            "box": [84, 210, 520, 590],
+            "at": 0,
+            "settle": 16,
+            "end": 150,
+            "entry": {"kind": "spring", "distance": 40},
+            "role": "support",
+            "meaning": "Context portrait beside comparison",
+            "file": "template-example-2.svg",
+            "fit": "contain",
+            "attachment": "pin"
+          },
+          {
+            "id": "compare",
+            "kind": "compare",
+            "variant": "hero",
+            "clipToBox": true,
+            "box": [660, 220, 1170, 580],
+            "at": 18,
+            "settle": 22,
+            "end": 150,
+            "role": "primary",
+            "meaning": "Compare stated position with observed behavior",
+            "left": {"title": "CLAIM", "detail": "Stated position", "color": "#b92729"},
+            "right": {"title": "ACTION", "detail": "Observed behavior", "color": "#294f68"},
+            "relation": "VS",
+            "relationMeaning": "Compare statements with observed actions",
+            "leftAt": 22,
+            "leftSettle": 38,
+            "rightAt": 42,
+            "rightSettle": 58,
+            "relationAt": 62,
+            "relationSettle": 78,
+            "titleSize": 64,
+            "detailSize": 36,
+            "badgeSize": 96
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart",
+      "durationFrames": 150,
+      "sampleFrame": 115,
+      "portraitCounterpart": "red-chapter-and-rising-chart",
+      "description": "Pinned chapter card beside event-anchored widescreen line chart",
+      "collage": {
+        "preset": "wide-event-line-chart",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "chapter-photo",
+            "kind": "photo",
+            "box": [84, 190, 500, 620],
+            "at": 0,
+            "settle": 16,
+            "end": 150,
+            "entry": {"kind": "spring", "distance": 36},
+            "role": "support",
+            "meaning": "Subject context beside observed series",
+            "file": "template-example.svg",
+            "fit": "contain",
+            "attachment": "tape",
+            "label": "OBSERVED SERIES",
+            "labelStyle": "badge"
+          },
+          {
+            "id": "chart",
+            "kind": "line-chart",
+            "box": [640, 180, 1190, 660],
+            "at": 18,
+            "settle": 24,
+            "end": 150,
+            "role": "primary",
+            "meaning": "Observed metric trajectory with event marker",
+            "title": "Synthetic observations",
+            "source": "Synthetic fixture",
+            "unit": "index",
+            "points": [{"x": 0, "y": 20}, {"x": 0.5, "y": 68}, {"x": 1, "y": 44}],
+            "domain": [0, 100],
+            "drawAt": 26,
+            "drawSettle": 96,
+            "xLabels": [{"x": 0, "label": "Day 01"}, {"x": 0.5, "label": "Day 10"}, {"x": 1, "label": "Day 20"}],
+            "eventMarkers": [{"pointIndex": 1, "label": "Policy note", "date": "Day 10", "at": 70}],
+            "axisFontSize": 26,
+            "titleFontSize": 36,
+            "sourceFontSize": 24,
+            "footerFontSize": 26,
+            "connectionLabel": "Illustrative points"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reposition",
+      "durationFrames": 150,
+      "sampleFrame": 95,
+      "portraitCounterpart": "portrait-year-resignation",
+      "description": "Subject photo repositions across broadsheet canvas to yield space for key takeaway",
+      "collage": {
+        "preset": "wide-focus-reposition",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "allowOverlaps": [
+          {
+            "a": "moving-photo",
+            "b": "label",
+            "reason": "Label starts at 60 after photo settles at 50; only historical swept bounds overlap."
+          }
+        ],
+        "nodes": [
+          {
+            "id": "heading",
+            "kind": "text",
+            "box": [80, 118, 1760, 86],
+            "at": 0,
+            "settle": 0,
+            "end": 150,
+            "role": "support",
+            "focus": false,
+            "meaning": "Scene heading",
+            "text": "MOVE THE FOCUS ACROSS THE BROADSHEET",
+            "style": {"fontSize": 52, "background": "#dac17c", "padding": 14}
+          },
+          {
+            "id": "moving-photo",
+            "kind": "photo",
+            "box": [1120, 230, 620, 600],
+            "at": 0,
+            "settle": 0,
+            "end": 150,
+            "reposition": {"at": 20, "settle": 50, "from": [160, 230]},
+            "role": "primary",
+            "meaning": "Subject shifts right after introduction",
+            "file": "template-example.svg",
+            "fit": "contain"
+          },
+          {
+            "id": "label",
+            "kind": "text",
+            "box": [140, 300, 820, 280],
+            "at": 60,
+            "settle": 76,
+            "end": 150,
+            "entry": {"kind": "slide-x", "distance": -48},
+            "role": "primary",
+            "meaning": "Follow-up takeaway in cleared left column",
+            "text": "Make room for\nthe next idea.",
+            "style": {"fontSize": 64}
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-zoom",
+      "durationFrames": 180,
+      "sampleFrame": 120,
+      "portraitCounterpart": "document-portrait-number",
+      "description": "Persistent document with pre-zoom red outline, continuous zoom, yellow highlight, summary and entity card",
+      "collage": {
+        "preset": "wide-document-evidence-zoom",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "doc",
+            "kind": "evidence",
+            "box": [80, 140, 1120, 700],
+            "at": 0,
+            "settle": 12,
+            "end": 180,
+            "role": "primary",
+            "meaning": "Same-source filing zoom with outline and summary",
+            "file": "template-example.svg",
+            "publisher": "Synthetic Registry",
+            "documentLabel": "Form Demo",
+            "published": "2026-11-18",
+            "sourceUrl": "https://example.org/synthetic-filing",
+            "imageWidth": 1000,
+            "imageHeight": 1200,
+            "crop": {"x": 120, "y": 220, "width": 680, "height": 340},
+            "focusAt": 30,
+            "zoomFrames": 28,
+            "showOutline": true,
+            "marks": [{"x": 150, "y": 310, "width": 520, "height": 42, "at": 64}],
+            "summary": "Key clause highlighted on the persistent source plane.",
+            "summaryAt": 86
+          },
+          {
+            "id": "entity",
+            "kind": "entity-item",
+            "box": [1250, 260, 590, 280],
+            "at": 104,
+            "settle": 120,
+            "end": 180,
+            "entry": {"kind": "slide-x", "distance": 48},
+            "role": "support",
+            "meaning": "Identify filing entity alongside zoomed clause",
+            "name": "Demo Corp",
+            "detail": "Synthetic issuer card for layout check",
+            "fontSize": 38,
+            "detailSize": 26,
+            "imageWidth": 160,
+            "image": {
+              "file": "template-example-2.svg",
+              "kind": "logo",
+              "identity": "Synthetic issuer symbol",
+              "sourceUrl": "https://example.org/synthetic-logo",
+              "license": "Package-owned synthetic SVG"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relations-flow",
+      "durationFrames": 180,
+      "sampleFrame": 135,
+      "portraitCounterpart": "podium-quote-and-portraits",
+      "description": "Four-step widescreen 2x2 relationship graph with images, directional labels and chapter tint",
+      "collage": {
+        "preset": "wide-relations-causal-chain",
+        "tint": {"color": "#afc9d2", "opacity": 0.16, "at": 6, "duration": 14},
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "heading",
+            "kind": "text",
+            "box": [80, 118, 1760, 86],
+            "at": 0,
+            "settle": 0,
+            "end": 180,
+            "role": "support",
+            "focus": false,
+            "meaning": "Frame relationship map",
+            "text": "FOLLOW THE CHAIN · EXPLICIT SEMANTIC CONNECTORS",
+            "style": {"fontSize": 48, "background": "#dac17c", "padding": 14}
+          },
+          {
+            "id": "chain",
+            "kind": "relations",
+            "direction": "grid",
+            "box": [84, 222, 1752, 636],
+            "at": 0,
+            "settle": 12,
+            "end": 180,
+            "role": "primary",
+            "meaning": "Step-by-step institutional flow",
+            "steps": [
+              {"heading": " Capital Pool", "detail": "Initial committed funds", "at": 16, "image": "template-example.svg"},
+              {"heading": "Compute Buildout", "detail": "Contracted cluster capacity", "at": 44, "edgeFromPrevious": "allocates to", "image": "template-example-2.svg"},
+              {"heading": "Grid Bottleneck", "detail": "Interconnection queue delay", "at": 74, "edgeFromPrevious": "constrains", "color": "#ae342c"},
+              {"heading": " Tariff Revision", "detail": "Updated cost-sharing rule", "at": 106, "edgeFromPrevious": "triggers"}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "stage-board",
+      "durationFrames": 400,
+      "sampleFrame": 220,
+      "portraitCounterpart": "four-stage-teaching-board",
+      "description": "Native 1600x720 widescreen four-stage schematic teaching board",
+      "boardFixtures": {"board": "stage"},
+      "collage": {
+        "preset": "wide-four-stage-board",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "board",
+            "kind": "board",
+            "box": [120, 118, 1680, 756],
+            "at": 0,
+            "settle": 12,
+            "end": 400,
+            "role": "primary",
+            "meaning": "Four-stage widescreen schematic model",
+            "spec": {"kind": "stage-board"}
+          }
+        ]
+      }
+    },
+    {
+      "id": "check-board",
+      "durationFrames": 400,
+      "sampleFrame": 310,
+      "portraitCounterpart": "eight-check-teaching-board",
+      "description": "Native 1600x720 widescreen eight-condition checklist and 2x2 mini-plots",
+      "boardFixtures": {"board": "check"},
+      "collage": {
+        "preset": "wide-eight-check-board",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "board",
+            "kind": "board",
+            "box": [120, 118, 1680, 756],
+            "at": 0,
+            "settle": 12,
+            "end": 400,
+            "role": "primary",
+            "meaning": "Eight-condition widescreen diagnostic board",
+            "spec": {"kind": "check-board"}
+          }
+        ]
+      }
+    },
+    {
+      "id": "market-board",
+      "durationFrames": 400,
+      "sampleFrame": 360,
+      "portraitCounterpart": "market-score-and-deltas",
+      "description": "Native 1600x720 widescreen market board with main/secondary traces and right score/delta column",
+      "boardFixtures": {"board": "market"},
+      "collage": {
+        "preset": "wide-market-board",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "board",
+            "kind": "board",
+            "box": [120, 118, 1680, 756],
+            "at": 0,
+            "settle": 12,
+            "end": 400,
+            "role": "primary",
+            "meaning": "Observed market series with right-column score and deltas",
+            "spec": {"kind": "market-board"}
+          }
+        ]
+      }
+    },
+    {
+      "id": "wide-motion-showcase",
+      "durationFrames": 180,
+      "sampleFrame": 120,
+      "portraitCounterpart": "phrase-wallet-ballot",
+      "description": "Native 2.5:1 widescreen 1.8 motion component (film-frame) and ink-reveal headline",
+      "collage": {
+        "preset": "wide-motion-film-and-headline",
+        "captionBox": [160, 900, 1520, 130],
+        "captionSize": 44,
+        "translationSize": 30,
+        "nodes": [
+          {
+            "id": "title-ink",
+            "kind": "text",
+            "box": [160, 118, 1600, 90],
+            "at": 0,
+            "settle": 10,
+            "end": 180,
+            "inkReveal": {"at": 10, "settle": 26, "outlineColor": "#22211f"},
+            "role": "primary",
+            "meaning": "Ink-reveal chapter headline",
+            "text": "ARCHIVAL REEL · WIDESCREEN MOTION",
+            "style": {"fontSize": 62, "fontWeight": 900, "color": "#b92729", "stroke": 2}
+          },
+          {
+            "id": "reel",
+            "kind": "motion",
+            "box": [210, 224, 1500, 600],
+            "at": 30,
+            "settle": 46,
+            "end": 180,
+            "role": "primary",
+            "meaning": "Native 2.5:1 widescreen film-frame motion",
+            "spec": {
+              "effect": "film-frame",
+              "data": {
+                "media": {"type": "image", "src": "template-example.svg"},
+                "label": "Widescreen 16:9 Cinema Frame",
+                "source": "Synthetic template SVG — decorative perforations",
+                "in": 6,
+                "out": 120
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

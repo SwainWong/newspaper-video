@@ -1,8 +1,8 @@
-# Collage scene API · 1.10
+# Collage scene API · 1.13
 
-`Scene.collage` replaces the fixed legacy scene layout. It owns photo, text, diagrams, caption placement and child motion. It cannot coexist in a scene with `motion`, `analysis`, `editorial`, `images`, metrics or legacy layout content. Existing 1.8 components remain available through the typed `motion` node; use `board` for the richer three teaching-board families. This is a reusable composition implementation, not a claim that all references are pixel identical.
+`Scene.collage` provides freeform editorial composition across portrait (`1080×1920`) and landscape (`1920×1080`). It owns photo, text, diagrams, relationship chains, caption placement and child motion within its scene. Existing 1.8 components remain available through the typed `motion` node (supporting both `1:1` square and `2.5:1` native widescreen boxes in landscape); use `board` for the three teaching-board families (automatically switching to native `1600×720` widescreen layout when `width / height >= 1.45`).
 
-Input is approved story content and sourced media. Output is an editable `Collage` rendered by `src/collage.tsx`. The renderer and CLI run the same validator. See [16 complete JSON fixtures](collage-presets.json), [generator](collage-presets.md), [reference alignment](pixel-reference-study.md), [boards](reference-boards-api.md) and [six measured audiovisual combinations](reference-av-combinations.md).
+Input is approved story content and sourced media. Output is an editable `Collage` rendered by `src/collage.tsx`. The renderer and CLI run the same validator. See [16 portrait fixtures](collage-presets.json) ([guide](collage-presets.md)), [12 landscape 16:9 fixtures](landscape-presets.json) ([guide](landscape-presets.md)), [reference alignment](pixel-reference-study.md), [boards](reference-boards-api.md) and [six measured audiovisual combinations](reference-av-combinations.md).
 
 ## Coordinates and timing
 
@@ -93,10 +93,18 @@ Main captions and translations preserve explicit newline characters through inhe
 
 照片 `label` 可省略。普通 Logo 或身份照片默认不附 official logo / Source photo 等说明，图形已明确身份时不重复名称。只有避免人物、时间或事件误认所需的最短说明才使用标签；素材来源另存记录。
 
-## 1.10 横屏与新增节点
+## 1.10–1.13 双画幅增强与新增节点
 
-时间线顶层 `format: "landscape"`，box和captionBox使用1920×1080。`validateCollage(c,duration,canvasFor(format))` 与实际渲染共用；旧调用缺省竖屏。不要把竖屏JSON坐标直接换format。品牌scene不要携带collage/motion。
+时间线顶层 `format: "landscape"`，box 和 captionBox 使用 1920×1080；缺省 `"portrait"` 使用 1080×1920。`validateCollage(c, duration, canvasFor(format))` 与实际渲染共用。不要把竖屏 JSON 坐标直接换 format；品牌 scene 不要携带 collage/motion。
+
+- **双画幅同步拼贴增强（1.13.0）**：
+  - `entry.kind` 新增 `"spring"`（支持可选 `distance`、`damping`、`stiffness`），提供照片与卡片的弹性物理落版。
+  - `photo` 新增 `attachment: "double-tape"`（左上+右下对角双胶带）、`labelStyle: "badge"`（相框下沿红底白字新闻角标），以及 `video: true` 下的 `ambient: true`（视频入场落稳后释放焦点，允许旁侧分步揭示图表、文字或关系链）。
+  - `compare` 新增 `clipToBox: true`：两侧色块在容器内部滑入，不再占用整幅画布宽度，支持与侧边人物或实拍并列。
+  - `collage.tint`：`{color, opacity, at, duration}`（`#RRGGBB`、透明度 `0..0.3`、持续 `9..18` 帧并留 15 帧停留），为拼贴镜头提供章节纸面染色；`motion` 节点亦支持 `role: "decoration"` 的 `chapter-tint`，并在横屏同时支持 `1:1` 方形框与 `2.5:1`（如 `1600×640` / `1500×600`）原生宽屏框。
+  - `relations` 节点：`steps: [{heading, detail, at, color?, image?, imageFit?, edgeFromPrevious?}]`（2–4 步，第 2 步起必填语义连接词），可选 `direction: "auto" | "vertical" | "horizontal" | "grid"`，竖屏默认纵向箭头链，横屏宽框自动采用横向单排或 `2×2` 网格流。
+  - **跨 Collage 全屏转场**：当相邻 `collage` 镜头的所有子节点动态均避开转场 `[start, end]` 时，可在 `motion-plan.json` 的对应 `collage` 事件中写入真实子节点运动窗口 `active_window: [firstMove, lastMove]`（由 `motion_gate.py` 与时间线强制核对），合法衔接 `color-wipe` 与 `iris`。
 
 `table`：headers:string[]，rows:{cells:string[],at:number}[]，columnWidths:number[]，fontSize:number，source:string。列宽总和1；2–5列、1–6行，行揭示按场景局部帧。超长或过密会拒绝，应分页。
 
-`evidence`：file/publisher/published/sourceUrl，imageWidth/imageHeight，crop:{x,y,width,height}，focusAt，zoomFrames，marks:{x,y,width,height,at}[]。裁切与标记均用源图坐标。原件至少先停12帧，连续变焦至少12帧，高亮在变焦后。来源与日期不静默裁剪，需适配头部宽度。两节点仍需填写共用id/box/at/settle/end/role/meaning。
+`evidence`：file/publisher/published/sourceUrl（可选 `documentLabel`、`showOutline` 变焦前红框预瞄、`summary` + `summaryAt` 变焦后底部 `KEY POINT` 摘要条），imageWidth/imageHeight，crop:{x,y,width,height}，focusAt，zoomFrames，marks:{x,y,width,height,at}[]。裁切与标记均用源图坐标。原件至少先停12帧，连续变焦至少12帧，高亮与摘要均在变焦到达后出现。来源与日期不静默裁剪，需适配头部宽度。各节点仍需填写共用 id/box/at/settle/end/role/meaning。

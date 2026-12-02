@@ -2,7 +2,7 @@
 name: newspaper-video
 description: 制作或修改旧报纸、照片拼贴、图钉胶带、动态数字与时间轴风格的 Remotion 讲解视频；使用内置素材、样式参数和可运行模板。适用于复用报纸拼贴视觉风格，不承担通用剪辑或发布账号操作。
 metadata:
-  version: "1.12.0"
+  version: "1.13.0"
 ---
 
 # 报纸拼贴视频
@@ -13,9 +13,9 @@ metadata:
 
 开始分镜前读取[逐项制作与验收规则](references/episode-editing.md)。剪辑按同一份规则核对素材唯一性、AI 配图占比、原声选段与口播的直接关系、趋势图节点及全片引文可读性。交片时复查自然语速、指定片尾、频道封面和双语稿交付范围。
 
-## 先路由画幅合同
+## 先路由画幅合同（横竖分治、风格同源、同步升级）
 
-先读[共用内容与声音合同](references/formats/common.md)，再按用户画幅读取[竖屏视觉合同](references/formats/portrait.md)或[横屏视觉合同](references/formats/landscape.md)。内容核查、参考获取、品牌语义和口播复用；画面布局、表格密度、动画轨迹、字幕安全区与转场分开设计和验证。横屏不是竖屏预设缩放，风格约束不限制内容驱动的自由构图。
+先读[共用内容与双画幅同步合同](references/formats/common.md)，再按用户画幅读取[竖屏视觉合同](references/formats/portrait.md)或[横屏视觉合同](references/formats/landscape.md)。竖屏与横屏各自拥有独立的舞台模块、分栏几何与预设目录，共享报纸拼贴视觉母题与核查/声音合同；每次新增展示方式或动效须在双画幅同步实现与验证，禁止把一侧坐标直接拉伸到另一侧。
 
 ## 必须先完成入口与脚本确认
 
@@ -41,7 +41,7 @@ python3 "<SKILL_ROOT>/scripts/project.py" create "/absolute/path/my-video" --bri
 
 1. 读取用户文稿和媒体，确定每句对应的画面、证据及来源。真实帖子保留作者、时间与上下文；跨语言画面可使用明示译文的图卡，先展示引用全貌再放大关键段；不要手绘假帖子。角色介绍一次说明插画/化名，之后以角色职务为主。
 2. 按 [时间线接口](references/timeline.md) 编辑 `src/timeline.json`；将使用的素材和已有配音复制到 `public/`，使用相对文件名。完整配音的实测时长决定帧长，不为凑目标截断或硬拉伸。若用户要求频道 IP 开头和结尾出现，须核对它在画面与口播中均出现，并纳入总时长及字幕。未提供配音时，必须使用用户选定并经试音确认的工具与音色；不可静默换成系统声或用静音稿充当成片。
-3. 竖屏的文件整页、日程轴和三方关系图可用 `scene.editorial`；横屏使用自由拼贴中的 `evidence`、`timeline` 及语义关系节点，禁止旧固定坐标的 `scene.editorial` / `scene.analysis`。先看 [时间线接口](references/timeline.md) 的字段与示例；真实文件画面必须从原始来源截取并保留机构/时间，示例插画不能充当来源。改风格时使用 `src/theme.json` 的颜色、字幕和运动参数；纸纹/图钉/胶带是模板实际引用的 `public/*.svg`。需要禁止SVG的项目按用户约束换素材，不自行豁免。
+3. 竖屏（`1080×1920`）与横屏（`1920×1080`）均具备原生报纸舞台（`Paper` / `LandscapePaper`）、高层声明式场景（`Photo` / `Metric` / `analysis` / `editorial` 各自按画幅分栏，绝不拉伸）以及自由拼贴 `CollageStage`（竖屏参考 [16 种版式](references/collage-presets.md)，横屏参考 [12 种宽屏版式](references/landscape-presets.md)）。横屏支持 `1600×640` 原生宽屏 1.8 动效（含 `chapter-tint`）与 `1600×720` 原生宽屏 1.9 教学黑板。先看 [时间线接口](references/timeline.md) 的字段与示例；真实文件画面必须从原始来源截取并保留机构/时间，示例插画不能充当来源。改风格时使用 `src/theme.json` 的颜色、字幕和运动参数；纸纹/图钉/胶带是模板实际引用的 `public/*.svg`。需要禁止SVG的项目按用户约束换素材，不自行豁免。
 4. 安装依赖后验证、抽帧、渲染。依赖安装可能联网；浏览器不可用时传入本机Chrome路径。
 
 ```sh
@@ -75,7 +75,7 @@ python3 "<SKILL_ROOT>/scripts/project.py" render .
 
 ## 自由拼贴版式与像素回归（1.9）
 
-固定上中下不能表达参考布局时，使用 [Collage API](references/collage-api.md) 与 [16种版式](references/collage-presets.md)。4801窄条比较和4803主画面比较分开；4806核心短语、钱包和投票箱分层。支持标题轮廓填色、延迟关系徽章、卡片二次移位与节点动作锚定SFX。每个节点写明含义、区域、时序，检查入场/旋转/移位轨迹、字幕及焦点冲突。全场collage与旧布局互斥，1.9禁止同时叠加全屏转场，改用独立过渡镜头。
+固定上中下不能表达布局时，使用 [Collage API](references/collage-api.md)、[竖屏16种版式](references/collage-presets.md) 与 [横屏12种版式](references/landscape-presets.md)。4801窄条比较和4803主画面比较分开；4806核心短语、钱包和投票箱分层。双画幅同步支持 `spring` 弹性入场、对角双胶带与红底角标、标题轮廓填色、延迟关系徽章、`clipToBox` 局部对比、`ambient` 视频与侧栏动画协同、`relations` 图文关系链、`collage.tint` 章节色层、卡片二次移位与节点动作锚定SFX。每个节点写明含义、区域、时序，检查入场/旋转/移位轨迹、字幕及焦点冲突。全场collage与旧布局互斥；当相邻collage的子节点动态均避开转场区间时，可通过 `active_window` 绑定真实子节点运动窗口并衔接 `color-wipe` / `iris`。
 
 先读 [像素对齐研究](references/pixel-reference-study.md) 与 [六组音画组合](references/reference-av-combinations.md)：截图构图、源视频实际运动和作者设计的替代音效是三类证据。`scripts/collage_demo.py`可创建合成组件测试；`scripts/pixel_compare.py`生成哈希绑定对照图/差分，复用照片/纸纹不得计入重绘图形精度。原片29fps与模板30fps要转换；4805–4808缺可靠视频前景匹配，不能宣称恢复其原始运动。
 

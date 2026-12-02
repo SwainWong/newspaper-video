@@ -10,7 +10,7 @@ Scene.motion数组，每项：
 {"id":"comparison","effect":"split","start":15,"end":195,"box":[65,350,950,950],"data":{"left":{"title":"采集","detail":"原始材料"},"right":{"title":"核验","detail":"来源与上下文"},"relation":"+","meaning":"互补职能","atLeft":0,"settleLeft":16,"atRight":20,"settleRight":36,"atRelation":48,"settleRelation":64},"sound":{"file":"sfx/paper.wav","at":64,"gain":0.5,"license":"CC0 original procedural sound"}}
 ```
 
-start/end是场景局部帧，end不包含该帧；data内时码与sound.at均相对于此事件start。box是1080×1920画布上的[x,y,width,height]；组件内部900×900，建议等比例缩放，非等比例会改变文字比例。前景box必须在y340..1430内，避让标题与字幕。按完整事件区间占用区域，不仅检查入场帧。
+start/end是场景局部帧，end不包含该帧；data内时码与sound.at均相对于此事件start。竖屏（1080×1920）前景box须在y340..1430内，组件内部默认900×900；横屏（1920×1080）前景box须在y130..895内，支持 `1:1` 方形box（900×900）或 **`2.5:1` 原生宽屏box（如 `[160,220,1600,640]` 或 `[210,200,1500,600]`，内部原生渲染 `1600×640` 宽屏版式，拒绝非等比拉伸）**。按完整事件区间占用区域，不仅检查入场帧。
 
 motion前景与images/analysis/editorial/comparison/metric/detail/timeline等旧内容接口不能同场叠放；需要复合布局时全部使用motion并分配互不相交的box，动作焦点错开。chapter-tint独立放在内容下面，可与旧画面共存，不能双重叠色；透明度限0.3，原件内容不染色。所有主焦点动作必须在motion-plan声明focus:true。组合门禁还从实际组件参数推导最后运动/揭示帧，不能缩短计划settle来隐藏焦点重叠；视频胶片播放至out均占用运动焦点，章节底色除外。
 

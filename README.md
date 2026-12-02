@@ -58,6 +58,14 @@
 
 **制作检查**：`review-plan.json` 与实际时间线、可见来源媒体和哈希绑定，核对实体小屏检查记录与口播锚点。机器检查无法证明来源真实性、未声明归因完整性或真实看听通过，候选视频继续交人复核。详见 [来源与制作合同](skills/newspaper-video/references/source-production-contract.md) 和 [Collage API](skills/newspaper-video/references/collage-api.md)。
 
+## 1.13.0 横竖双画幅原生对等与同步升级
+
+竖屏（`1080×1920`）与横屏（`1920×1080`）各自维护独立的舞台规则、分栏几何与预设目录，共享旧报纸拼贴视觉母题，并确立双画幅同步演进规范（[共用合同](skills/newspaper-video/references/formats/common.md) · [横屏合同](skills/newspaper-video/references/formats/landscape.md) · [竖屏合同](skills/newspaper-video/references/formats/portrait.md)）：
+
+- **横屏原生报纸底版与高层场景**：新增 `src/landscape-stage.tsx`，补齐宽幅报头、四栏低对比正文底纹与进度条（`LandscapePaper`），以及自动左右分栏的弹簧照片卡、滚动指标、`DataComparison`、`EvidenceFocus`（红框预瞄→连续推近→黄笔→右侧摘要栏）、横向/`2×2` `RelationSteps` 和宽幅 `EditorialGraphic`。
+- **11 个动效与 3 个教学黑板全量宽屏化**：1.8 的 11 个动效组件支持 `2.5:1`（`1600×640`）原生宽屏排版并开放横屏 `chapter-tint`；1.9 的 3 个 `ReferenceBoard` 在宽屏框下自动启用 `1600×720` 原生双栏/全宽排版与放大字号；竖屏原画布保持不变。
+- **双画幅同步 Collage 与转场升级**：新增 `spring` 弹性入场、`double-tape` 对角双胶带、`badge` 红底角标、`relations` 图文箭头节点、`clipToBox` 局部双色对比、`ambient` 视频与侧栏分步动画并存、`collage.tint` 章节色层、`evidence` 红框预瞄与底部摘要，以及通过 `active_window` 校验的跨 Collage `color-wipe` / `iris` 全屏转场；配套 [12 套横屏 16:9 预设目录](skills/newspaper-video/references/landscape-presets.md)。
+
 ## 1.12.0 新闻短片返修与封面
 
 [逐项规则与验收方法](skills/newspaper-video/references/episode-editing.md)涵盖真实案例、新闻配图占比、叙事素材去重、逐句选取相关原声、受众语言译卡、自然口播、动态图表、频道片尾与小屏封面。数字检查按去重原件统计，听审和小屏视觉检查另行记录。
@@ -66,7 +74,7 @@
 
 人物首提、逐段读音、逐条文件放大、目标语言译卡及每期 1–2 段相关视频原声纳入[制作与复核规范](skills/newspaper-video/references/newsroom-review.md)。译卡校验同时绑定原始帖子和实际展示图片。
 
-## 安装插件（1.12.0）
+## 安装插件（1.13.0）
 
 源码只维护在 `skills/newspaper-video/`。根目录旧入口为兼容链接；安装缓存是分发副本，不在其中开发。
 
@@ -154,12 +162,12 @@ WorkBuddy：自定义市场的桌面入口依客户端而定，未作保证。�
 
 画面文案去除重复身份和制作标签：普通 Logo/照片的核验及授权信息留在工程记录，屏幕保留有信息增量的说明和必要新闻引用。详见[来源与画面文字规则](skills/newspaper-video/references/source-production-contract.md)。
 
-## 横竖分流（1.11.0 候选）
+## 横竖分流与双画幅同步演进（1.13.0）
 
-内容与声音模块接收需求、参考与来源，完成核查、脚本批准、实际品牌与配音选择，交出共用内容包给画幅设计。[共用合同](skills/newspaper-video/references/formats/common.md)。
+内容与声音模块接收需求、参考与来源，完成核查、脚本批准、实际品牌与配音选择，交出共用内容包给画幅设计，并确保后续组件升级在双画幅同步落地。[共用合同](skills/newspaper-video/references/formats/common.md)。
 
-竖屏模块接收内容包，在1080×1920下沿用原布局与自由拼贴，输出独立竖屏时间线给渲染。[竖屏合同](skills/newspaper-video/references/formats/portrait.md)。
+竖屏模块接收内容包，在 `1080×1920` 下使用竖版三栏报纸舞台、高层纵向场景与 [16 套竖屏预设](skills/newspaper-video/references/collage-presets.md)，输出独立竖屏时间线给渲染。[竖屏合同](skills/newspaper-video/references/formats/portrait.md)。
 
-横屏模块接收同一内容包，在1920×1080下重新编排图像、表格、字幕与动画。首版通过横屏自由拼贴与品牌场景执行，旧固定坐标布局明确拒绝，旧方形动效禁止非等比拉伸；`chapter-tint` 尚未支持横屏，旧教学板小字需实际复核。输出横屏时间线与动作计划给组合检查，构图不受历史预设数量限制。[横屏合同与能力边界](skills/newspaper-video/references/formats/landscape.md)。
+横屏模块接收同一内容包，在 `1920×1080` 下使用宽幅四栏报纸舞台（`src/landscape-stage.tsx`）、原生宽屏高层场景、[12 套横屏预设](skills/newspaper-video/references/landscape-presets.md)、`1600×640` 宽屏动效（含 `chapter-tint`）及 `1600×720` 宽屏教学黑板重新编排图像、表格、字幕与动画，继续拒绝非等比拉伸。[横屏合同](skills/newspaper-video/references/formats/landscape.md)。
 
 验证模块分别检查两种画幅的几何与动作契约，再交制作对话检查真实节目。合成测试覆盖边界，不要求正片堆满效果。几何、SSR和渲染成功不等于正常速度观看、真实听音或作者验收。

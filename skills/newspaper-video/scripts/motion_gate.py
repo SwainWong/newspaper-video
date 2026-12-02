@@ -3,6 +3,41 @@
 import argparse, hashlib, json, math
 from pathlib import Path
 CATALOG=Path(__file__).resolve().parents[1]/'references/motion-catalog.json'
+
+def collage_node_windows(n):
+    spans=[]
+    at,settle,end=n.get('at',0),n.get('settle',0),n.get('end',0)
+    if at<settle:spans.append((at,settle))
+    rep=n.get('reposition')
+    if isinstance(rep,dict):spans.append((rep.get('at',0),rep.get('settle',0)))
+    kind=n.get('kind')
+    if kind=='text' and isinstance(n.get('inkReveal'),dict):
+        spans.append((n['inkReveal'].get('at',0),n['inkReveal'].get('settle',0)))
+    elif kind=='compare':
+        spans.append((n.get('leftAt',0),n.get('relationSettle',0)))
+    elif kind=='line-chart':
+        spans.append((n.get('drawAt',0),n.get('drawSettle',0)))
+        for m in n.get('eventMarkers',[]):spans.append((m.get('at',0),m.get('at',0)+1))
+    elif kind=='evidence':
+        spans.append((max(0,n.get('focusAt',0)-12),n.get('focusAt',0)+n.get('zoomFrames',0)))
+        for m in n.get('marks',[]):spans.append((m.get('at',0),m.get('at',0)+16))
+        if n.get('summaryAt') is not None:spans.append((n['summaryAt'],n['summaryAt']+12))
+    elif kind=='table':
+        for r in n.get('rows',[]):spans.append((r.get('at',0),r.get('at',0)+12))
+    elif kind=='timeline':
+        for i in n.get('items',[]):spans.append((i.get('at',0),i.get('at',0)+12))
+    elif kind=='relations':
+        for s in n.get('steps',[]):spans.append((s.get('at',0),s.get('at',0)+14))
+    elif kind=='board' or (kind=='motion' and n.get('spec',{}).get('effect')!='chapter-tint') or (kind=='photo' and n.get('video') and not n.get('ambient')):
+        spans.append((at,end))
+    return spans
+
+def collage_active_window(scene):
+    start=scene['start']
+    spans=[(start+a,start+b) for n in scene.get('collage',{}).get('nodes',[]) for a,b in collage_node_windows(n) if a<b]
+    if not spans:return [start,start]
+    return [min(a for a,_ in spans),max(b for _,b in spans)]
+
 def check(plan, root):
     catalog=json.loads(CATALOG.read_text()); errors=[]; events=plan.get('events',[])
     duration=plan.get('duration_frames',0)
@@ -24,6 +59,10 @@ def check(plan, root):
             if not impl.get('review') or len(impl.get('frames',[]))<3 or any(not (root/f).is_file() for f in impl.get('frames',[])):errors.append(f'{eid}: recipe requires start/mid/end frames and review')
         times=[e.get(k) for k in ('start','settle','end')]
         if any(type(x)!=int for x in times) or not 0<=times[0]<=times[1]<times[2]<=duration:errors.append(f'{eid}: invalid timing');continue
+        aw=e.get('active_window')
+        if aw is not None:
+            if effect!='collage' or not isinstance(aw,list) or len(aw)!=2 or any(type(x)!=int for x in aw) or not times[0]<=aw[0]<=aw[1]<=times[2]:
+                errors.append(f'{eid}: invalid collage active_window');continue
         b=e.get('bbox',[])
         if len(b)!=4 or any(type(x) not in (int,float) or not math.isfinite(x) for x in b) or min(b)<0 or b[2]<=0 or b[3]<=0 or b[0]+b[2]>width or b[1]+b[3]>height:errors.append(f'{eid}: invalid bbox');continue
         if not e.get('meaning') or type(e.get('focus'))!=bool:errors.append(f'{eid}: meaning/focus required')
@@ -44,10 +83,15 @@ def check(plan, root):
             temporal=max(a['start'],b['start'])<min(a['end'],b['end'])
             if not temporal:continue
             if b['effect'] in ca['excludes'] or a['effect'] in cb['excludes']:errors.append(f"{a['id']}/{b['id']}: incompatible effects")
+            transition_collage=(ca['zone']=='transition' and b['effect']=='collage') or (cb['zone']=='transition' and a['effect']=='collage')
             x,y,w,h=a['bbox'];xx,yy,ww,hh=b['bbox'];spatial=max(x,xx)<min(x+w,xx+ww) and max(y,yy)<min(y+h,yy+hh)
-            if spatial and ca['zone']!='background' and cb['zone']!='background':errors.append(f"{a['id']}/{b['id']}: overlapping occupied regions")
-            if a['focus'] and b['focus'] and max(a['start'],b['start'])<min(a['settle'],b['settle']):errors.append(f"{a['id']}/{b['id']}: concurrent moving focus")
+            if spatial and not transition_collage and ca['zone']!='background' and cb['zone']!='background':errors.append(f"{a['id']}/{b['id']}: overlapping occupied regions")
+            if a['focus'] and b['focus']:
+                a0,a1=a.get('active_window',[a['start'],a['settle']]) if transition_collage else [a['start'],a['settle']]
+                b0,b1=b.get('active_window',[b['start'],b['settle']]) if transition_collage else [b['start'],b['settle']]
+                if max(a0,b0)<min(a1,b1):errors.append(f"{a['id']}/{b['id']}: concurrent moving focus")
     return errors
+
 def moving_until(e):
     """Conservative last moving/reveal frame, derived from executable event data."""
     d=e.get('data',{});effect=e['effect']
@@ -78,11 +122,19 @@ def check_timeline(plan, timeline_path):
     root=path.parent.parent
     for scene in collages:
         record=recorded.get(scene['id']+':collage',{})
-        actual={'effect':'collage','start':scene['start'],'end':scene['end'],'bbox':[0,0,width,height],'focus':True,'settle':scene['end']-1}
-        if any(record.get(k)!=v for k,v in actual.items()):errors.append(scene['id']+': collage plan differs from rendered scene')
+        window=collage_active_window(scene)
+        valid_settles={scene['end']-1, max(scene['start'], min(scene['end']-1, window[1]))}
+        actual={'effect':'collage','start':scene['start'],'end':scene['end'],'bbox':[0,0,width,height],'focus':True}
+        if any(record.get(k)!=v for k,v in actual.items()) or record.get('settle') not in valid_settles:errors.append(scene['id']+': collage plan differs from rendered scene')
+        if 'active_window' in record and record['active_window']!=window:errors.append(scene['id']+': collage active_window differs from rendered child motion')
         if record.get('sound',{}).get('kind')!='none':errors.append(scene['id']+': container must defer sound to child cues')
         if record.get('child_sounds',[])!=scene['collage'].get('sounds',[]):errors.append(scene['id']+': child sound cues differ from render')
-        # Child geometry, focus, intentional overlaps and field validation are checked by the renderer's validator.
+        for t in transitions:
+            for n in scene['collage'].get('nodes',[]):
+                for a,b in collage_node_windows(n):
+                    if max(t['start'],scene['start']+a)<min(t['end'],scene['start']+b):
+                        errors.append(f"{t['id']}/{n['id']}: transition overlaps actual collage child motion")
+                        break
     expected=[]
     for scene,e in motions:expected.append((e,scene['start']+e['start'],scene['start']+e['end'],e['box']))
     for e in transitions:expected.append((e,e['start'],e['end'],[0,0,width,height]))
