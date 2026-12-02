@@ -58,11 +58,15 @@
 
 **制作检查**：`review-plan.json` 与实际时间线、可见来源媒体和哈希绑定，核对实体小屏检查记录与口播锚点。机器检查无法证明来源真实性、未声明归因完整性或真实看听通过，候选视频继续交人复核。详见 [来源与制作合同](skills/newspaper-video/references/source-production-contract.md) 和 [Collage API](skills/newspaper-video/references/collage-api.md)。
 
+## 1.12.0 新闻短片返修与封面
+
+[逐项规则与验收方法](skills/newspaper-video/references/episode-editing.md)涵盖真实案例、新闻配图占比、叙事素材去重、逐句选取相关原声、受众语言译卡、自然口播、动态图表、频道片尾与小屏封面。数字检查按去重原件统计，听审和小屏视觉检查另行记录。
+
 ## 1.11.0 编辑更新
 
 人物首提、逐段读音、逐条文件放大、目标语言译卡及每期 1–2 段相关视频原声纳入[制作与复核规范](skills/newspaper-video/references/newsroom-review.md)。译卡校验同时绑定原始帖子和实际展示图片。
 
-## 安装插件（1.11.0）
+## 安装插件（1.12.0）
 
 源码只维护在 `skills/newspaper-video/`。根目录旧入口为兼容链接；安装缓存是分发副本，不在其中开发。
 
