@@ -15,6 +15,12 @@ class ProductionTests(unittest.TestCase):
   (self.root/'public/source.png').write_bytes(b'changed');self.assertTrue(any('hash' in x for x in self.check()))
  def test_x_requires_original_post(self):
   self.plan['attributed_claims'][0]['kind']='x';self.assertTrue(any('original post' in x for x in self.check()));self.plan['attributed_claims'][0]['evidence_form']='original-post';self.assertEqual([],self.check())
+ def test_translated_post_binds_both_files(self):
+  original=self.root/'post.json';original.write_text('original post text')
+  c=self.plan['attributed_claims'][0]
+  c.update(kind='x',evidence_form='translated-post',translation_text='An attributed statement.',translation_label='English translation',original_file='post.json',original_sha256=hashlib.sha256(original.read_bytes()).hexdigest())
+  self.assertEqual([],self.check())
+  original.write_text('wrong post');self.assertTrue(any('archived original' in e for e in self.check()))
  def test_summary_logo_and_hidden_metadata_fail(self):
   self.nodes[0]['kind']='entity-item';self.assertTrue(self.check());self.nodes[0]['kind']='photo';self.nodes[1]['at']=1;self.assertTrue(any('visible' in x for x in self.check()))
  def test_claim_visibility_and_undeclared_reference(self):

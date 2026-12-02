@@ -99,13 +99,17 @@ def check_production(d, root):
    a,b=c['from'],c['until']
    if not scene['start']+node['at']<=a<b<=scene['start']+node['end']:raise ValueError('source visibility differs from timeline')
    form=c['evidence_form']
-   if c['kind']=='x' and form!='original-post':raise ValueError('X requires verified visible original post')
+   if c['kind']=='x' and form not in ('original-post','translated-post'):raise ValueError('X requires verified visible original post')
    if form=='quote':
     if node.get('kind')!='text' or not c.get('quote') or c['quote'] not in node.get('text',''):raise ValueError('verified short original quote must be rendered')
-   elif form in ('screenshot','original-post','briefing-photo'):
-    if node.get('kind')!='photo' or node.get('file')!=c.get('file'):raise ValueError('visible original source media required')
+   elif form in ('screenshot','original-post','translated-post','briefing-photo'):
+    if node.get('kind') not in ('photo','evidence') or node.get('file')!=c.get('file'):raise ValueError('visible original source media required')
     media=(root/'public'/c['file']).resolve()
     if not media.is_relative_to((root/'public').resolve()) or not media.is_file() or hashlib.sha256(media.read_bytes()).hexdigest()!=c.get('sha256'):raise ValueError('source media hash mismatch')
+    if form=='translated-post':
+     if c['kind']!='x' or not all(str(c.get(k,'')).strip() for k in ('original_file','translation_text','translation_label')):raise ValueError('identified translation and archived post required')
+     original=(root/c['original_file']).resolve()
+     if not original.is_relative_to(root.resolve()) or not original.is_file() or original==media or hashlib.sha256(original.read_bytes()).hexdigest()!=c.get('original_sha256'):raise ValueError('archived original post hash mismatch')
     if form=='briefing-photo' and (c['kind']!='government' or c.get('same_event') is not True):raise ValueError('government briefing photo requires same event verification')
    else:raise ValueError('original evidence form required, logos and summaries are not evidence')
    visible=' '.join(n.get('text','') for n in nodes.values() if n.get('kind')=='text' and scene['start']+n['at']<=a and scene['start']+n['end']>=b)
