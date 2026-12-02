@@ -2,7 +2,7 @@
 name: newspaper-video
 description: 制作或修改旧报纸、照片拼贴、图钉胶带、动态数字与时间轴风格的 Remotion 讲解视频；使用内置素材、样式参数和可运行模板。适用于复用报纸拼贴视觉风格，不承担通用剪辑或发布账号操作。
 metadata:
-  version: "1.13.0"
+  version: "1.14.0"
 ---
 
 # 报纸拼贴视频
@@ -82,3 +82,8 @@ python3 "<SKILL_ROOT>/scripts/project.py" render .
 ## 人物、读音、证据特写与现场原声（1.11）
 
 每期逐项执行[编辑与视听复核规范](references/newsroom-review.md)。首次口播交代人物身份；逐段校读语音；全部文字证据同源连续推近、逐行标亮；受众语言译卡绑定原件；每期至少一段、通常一至两段相关第三方动态视频，优先留出原声与字幕。
+
+## 片尾点赞订阅引导与频道封面规范（1.14）
+
+- **片尾固定品牌页与点赞订阅胶囊按钮**：SwainTalk 视频片尾（最后一个 `kind: "brand"` 场景）必须复用与片头相同的 `BrandLockup` 锁版（同报纸底纹、原版 Logo 与双行口号），并通过 `scene.brandCta`（`likeAt` / `subscribeAt` 对齐口播）在口号正下方依次呈现**暖白圆角胶囊 `[👍 Like]`** 与 **绯红圆角胶囊 `[▶ Subscribe]`**，视觉标准见 [片尾参考图](assets/references/outro-cta-reference.jpg)。
+- **频道 Shorts 封面风格**：制作 Shorts 封面前必须读取 [Shorts 封面视觉规范](references/shorts-cover-style.md) 并对照内置 3 张已发布频道封面样本（`assets/references/covers/`），采用撕边红底大字 + 黄色标签 + 白边撕边主体拼贴（或高反差暗黑炭灰海报），严禁退化为平淡的简报图文卡片。

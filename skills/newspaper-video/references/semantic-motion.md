@@ -44,7 +44,7 @@
 
 ## 固定频道 IP
 
-SwainTalk 项目固定使用 `BrandLockup` 和 `public/brand/`。原透明 Logo 字节不变；slogan 固定为 `Follow the Tech, Follow the Money.`，视觉固定两行、Inter 700、44px/56px、Logo盒840×280、组合x120/y620、slogan相对top300。头尾使用同组件、同字体文件、同背景纸面、同入场动画。禁止文字替代Logo、黑色衬底、另加片名改变组合、每期换字体/位置/偏移；其他频道可另建独立品牌配置，不能修改SwainTalk锁定版本。
+SwainTalk 项目固定使用 `BrandLockup` 和 `public/brand/`。原透明 Logo 字节不变；slogan 固定为 `Follow the Tech, Follow the Money.`，视觉固定两行、Inter 700、44px/56px、Logo盒840×280、组合x120/y620、slogan相对top300。头尾使用同组件、同字体文件、同背景纸面、同入场动画。片尾品牌场景须配置 `scene.brandCta`（`likeAt` / `subscribeAt`），在口号下方并排呈现暖白 `[👍 Like]` 胶囊（`#f5efe0`）与绯红 `[▶ Subscribe]` 胶囊（`#c8281c`），对齐 `assets/references/outro-cta-reference.jpg`。禁止文字替代Logo、黑色衬底、另加片名改变组合、每期换字体/位置/偏移；其他频道可另建独立品牌配置，不能修改SwainTalk锁定版本。
 
 钩子之后才进入IP。品牌口播前后各留至少0.4秒无旁白区，结尾品牌前后也如此；BGM可低音量延续。连续原音中的口号须在自然句界切分/插停顿，重新核字幕、素材与音效时码，不能仅延长画面而让声音连读。整段复用同一读法优先；核对 Tech，避免误念 tag。完整时长以新混音为准，不能挤掉停顿或加速口播凑时长。
 

@@ -555,7 +555,7 @@ export const LandscapeSceneLayer: React.FC<{scene: Scene; logo?: string; slogan?
     throw Error('Landscape brand cannot contain visual scene content');
   }
   if (scene.kind === 'brand') {
-    if (brandProfile === 'swaintalk-v1') return <BrandLockup frame={frame} />;
+    if (brandProfile === 'swaintalk-v1') return <BrandLockup frame={frame} cta={scene.brandCta} />;
     return (
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', gap: 28, opacity: enter(frame), transform: `translateY(${(1 - enter(frame)) * 30}px)`}}>
         {logo && <Img src={staticFile(logo)} style={{width: 720, height: 260, objectFit: 'contain'}} />}

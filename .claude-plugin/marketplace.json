@@ -7,7 +7,7 @@
     {
       "name": "newspaper-video",
       "source": "./",
-      "version": "1.13.0",
+      "version": "1.14.0",
       "description": "Editable newspaper collage videos with executable motion components"
     }
   ],

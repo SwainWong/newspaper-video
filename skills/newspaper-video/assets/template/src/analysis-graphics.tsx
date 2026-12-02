@@ -7,15 +7,28 @@ import {evidenceCamera} from './evidence-camera';
 const ink='#18313a', red='#ae342c', cream='#f4eddb', yellow='#efd164';
 const ramp=(f:number,at:number,d=18)=>interpolate(f,[at,at+d],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
 
+export type BrandCtaSpec={likeAt?:number;subscribeAt?:number;likeLabel?:string;subscribeLabel?:string};
 /** Fixed, versioned channel identity. Intro and outro must call the same component. */
-export const BrandLockup:React.FC<{frame:number}>=({frame})=>{
+export const BrandLockup:React.FC<{frame:number;cta?:BrandCtaSpec}>=({frame,cta})=>{
  const canvas=useCanvas(),wide=canvas.width>canvas.height;
  const [handle]=useState(()=>delayRender('Load pinned brand font'));
  useEffect(()=>{let active=true;const font=new FontFace('NewspaperBrand',`url(${staticFile('brand/Inter.ttf')})`,{weight:'100 900'});font.load().then(f=>{document.fonts.add(f);if(active)continueRender(handle)}).catch(cancelRender);return()=>{active=false;continueRender(handle)}},[handle]);
  const a=ramp(frame,0,14);
- return <div data-brand-lockup="swaintalk-v1" style={{position:'absolute',left:wide?540:120,top:wide?300:620,width:840,height:440,opacity:a,transform:`translateY(${(1-a)*18}px)`,textAlign:'center'}}>
+ const likeP=cta?ramp(frame,cta.likeAt??25,14):0;
+ const subP=cta?ramp(frame,cta.subscribeAt??48,14):0;
+ return <div data-brand-lockup="swaintalk-v1" style={{position:'absolute',left:wide?540:120,top:wide?280:620,width:840,height:cta?660:440,opacity:a,transform:`translateY(${(1-a)*18}px)`,textAlign:'center'}}>
   <Img src={staticFile('brand/swaintalk-logo.png')} style={{position:'absolute',left:0,top:0,width:840,height:280,objectFit:'contain'}}/>
   <div style={{position:'absolute',left:0,top:300,width:840,fontFamily:'NewspaperBrand',fontSize:44,fontWeight:700,lineHeight:'56px',letterSpacing:0,color:ink}}>Follow the Tech,<br/>Follow the Money.</div>
+  {cta&&<div data-brand-cta="like-subscribe-pills" style={{position:'absolute',left:0,top:wide?456:558,width:840,display:'flex',justifyContent:'center',alignItems:'center',gap:28}}>
+   <div style={{width:266,height:88,borderRadius:44,background:'#f5efe0',boxShadow:'0 4px 12px rgba(24,49,58,.14)',display:'flex',alignItems:'center',justifyContent:'center',gap:16,opacity:likeP,transform:`translateY(${(1-likeP)*28}px)`}}>
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+    <span style={{fontFamily:'NewspaperBrand',fontSize:38,fontWeight:700,color:ink,lineHeight:1}}>{cta.likeLabel??'Like'}</span>
+   </div>
+   <div style={{width:426,height:88,borderRadius:44,background:'#c8281c',boxShadow:'0 4px 14px rgba(188,33,31,.28)',display:'flex',alignItems:'center',justifyContent:'center',gap:18,opacity:subP,transform:`translateY(${(1-subP)*28}px)`}}>
+    <svg width="30" height="32" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><polygon points="5,3 20,12 5,21"/></svg>
+    <span style={{fontFamily:'NewspaperBrand',fontSize:40,fontWeight:700,color:'#ffffff',lineHeight:1}}>{cta.subscribeLabel??'Subscribe'}</span>
+   </div>
+  </div>}
  </div>;
 };
 
