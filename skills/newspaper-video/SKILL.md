@@ -2,7 +2,7 @@
 name: newspaper-video
 description: 制作或修改旧报纸、照片拼贴、图钉胶带、动态数字与时间轴风格的 Remotion 讲解视频；使用内置素材、样式参数和可运行模板。适用于复用报纸拼贴视觉风格，不承担通用剪辑或发布账号操作。
 metadata:
-  version: "1.14.0"
+  version: "1.15.0"
 ---
 
 # 报纸拼贴视频
@@ -87,3 +87,8 @@ python3 "<SKILL_ROOT>/scripts/project.py" render .
 
 - **片尾固定品牌页与点赞订阅胶囊按钮**：SwainTalk 视频片尾（最后一个 `kind: "brand"` 场景）必须复用与片头相同的 `BrandLockup` 锁版（同报纸底纹、原版 Logo 与双行口号），并通过 `scene.brandCta`（`likeAt` / `subscribeAt` 对齐口播）在口号正下方依次呈现**暖白圆角胶囊 `[👍 Like]`** 与 **绯红圆角胶囊 `[▶ Subscribe]`**，视觉标准见 [片尾参考图](assets/references/outro-cta-reference.jpg)。
 - **频道 Shorts 封面风格**：制作 Shorts 封面前必须读取 [Shorts 封面视觉规范](references/shorts-cover-style.md) 并对照内置 3 张已发布频道封面样本（`assets/references/covers/`），采用撕边红底大字 + 黄色标签 + 白边撕边主体拼贴（或高反差暗黑炭灰海报），严禁退化为平淡的简报图文卡片。
+
+## 非纯文字画面与 Incompetech 配乐规范（1.15）
+
+- **禁止纯文字画面（每镜至少 1 个 Logo 或图片/图标）**：除独立品牌锁版页外，**每一个画面、每一张概念对比卡或清单卡中都必须包含至少一个真实图片、品牌 Logo 或高辨识度实体图标/Emoji**，严禁出现纯文字排版画面。例如生活场景 `Driving` 配汽车图标、`At home` 配房屋图标、`At the store` 配超市/购物车图标；基金或行业清单配对应板块图标或代表企业 Logo。
+- **Incompetech 署名免费配乐规范**：背景音乐优先从 [Incompetech Royalty-Free Music](https://incompetech.com/music/royalty-free/) 选用 **CC-BY 署名即可免费使用** 的无歌词配乐，并在发布描述与 `SOURCES.csv` 中完整保留标准署名（曲名、Kevin MacLeod (incompetech.com)、Licensed under Creative Commons: By Attribution 4.0）。选曲兼顾短视频的**快节奏推进与感官刺激度**，遇到讣告、危机等沉重题材时优先挑选兼具**悠扬/沉重弦乐或铜管质感**与**强节奏驱动（Driving Pulse）**的曲目。
