@@ -97,16 +97,17 @@ export const GraphicMotion:React.FC<{spec:GraphicSpec;frame:number;duration:numb
         const sides=[{...d.left,at:d.atLeft,settle:d.settleLeft,color:blue},{...d.right,at:d.atRight,settle:d.settleRight,color:red}];
         wideContent=<>
           {sides.map((s,i)=>{const q=ease(p(s));return <g key={i}>
-            <rect x={i?800:800-740*q} y={56} width={740*q} height={436} fill={s.color}/>
+            <rect x={i?800:800-740*q} y={48} width={740*q} height={456} fill={s.color}/>
             <g opacity={clamp((q-.35)/.65)} transform={`translate(0 ${(1-q)*24})`}>
-              <Wrapped x={i?900:110} y={120} width={590} height={110} size={44} color={paper} text={s.title}/>
-              <Wrapped x={i?900:110} y={248} width={590} height={210} size={31} color={paper} text={s.detail}/>
+              <Txt x={i?1195:405} y={182} size={68} weight={900} fill={paper} anchor="middle">{s.title}</Txt>
+              <rect x={i?1145:355} y={208} width={100} height={6} rx={3} fill="#ecc84b"/>
+              <Wrapped x={i?910:110} y={248} width={570} height={220} size={36} color={paper} text={s.detail}/>
             </g>
           </g>;})}
-          <g opacity={p({at:d.atRelation,settle:d.settleRelation})} transform={`translate(800 274) scale(${.85+.15*ease(p({at:d.atRelation,settle:d.settleRelation}))})`}>
-            <circle r={82} fill={paper} stroke={ink} strokeWidth={4}/><Txt x={0} y={16} size={46} weight={800} anchor="middle">{d.relation}</Txt>
+          <g opacity={p({at:d.atRelation,settle:d.settleRelation})} transform={`translate(800 276) scale(${.85+.15*ease(p({at:d.atRelation,settle:d.settleRelation}))})`}>
+            <circle r={94} fill="#ecc84b" stroke={ink} strokeWidth={6}/><Txt x={0} y={21} size={58} weight={900} fill={ink} anchor="middle">{d.relation}</Txt>
           </g>
-          <g opacity={p({at:d.atRelation,settle:d.settleRelation})}><Wrapped x={160} y={520} width={1280} height={96} text={d.meaning} size={33}/></g>
+          <g opacity={p({at:d.atRelation,settle:d.settleRelation})}><Wrapped x={160} y={528} width={1280} height={96} text={d.meaning} size={34}/></g>
         </>;break;
       }
       case 'stage-curve': {

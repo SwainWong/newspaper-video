@@ -72,30 +72,36 @@ const Entry:React.FC<{p:number;children:React.ReactNode;style?:CSSProperties}>=(
 
 function Calendar({d,f,wide=false}:{d:Extract<PaperSpec,{effect:'calendar-flip'}>['data'];f:number;wide?:boolean}){
   const count=Math.min(12,Math.abs(d.to-d.from));
-  const t=clamp((f-d.start)/(d.end-d.start))*count;
+  const rawSpan=Math.max(1,d.end-d.start);
+  const flipSpan=count<=3?Math.min(rawSpan,Math.max(18,count*22)):rawSpan;
+  const flipStart=count<=3?d.start+Math.min(18,Math.max(0,rawSpan-flipSpan)):d.start;
+  const flipEnd=flipStart+flipSpan;
+  const t=clamp((f-flipStart)/Math.max(1,flipSpan))*count;
   const index=Math.min(count-1,Math.floor(t));
   const phase=t>=count?1:t-index;
   const value=(i:number)=>Math.round(d.from+(d.to-d.from)*i/count);
   const current=value(index), next=value(index+1);
-  const done=f>=d.end;
+  const done=f>=flipEnd;
+  const isEn=/^[\x20-\x7e]+$/.test(d.unit);
+  const footerNote=isEn?'Next calendar trade date':'时间流逝示意 · 翻页中间值非实测状态';
   if(wide){
     const halfH=190;
-    const face=(n:number,half:'top'|'bottom',extra:CSSProperties={})=><div style={{position:'absolute',left:0,top:half==='top'?0:halfH,width:640,height:halfH,overflow:'hidden',background:paper,backfaceVisibility:'hidden',...extra}}><div style={{position:'absolute',top:half==='top'?0:-halfH,width:640,height:halfH*2,display:'flex',alignItems:'center',justifyContent:'center',fontSize:Math.abs(n)>9999?128:172,fontWeight:900,fontVariantNumeric:'tabular-nums'}}>{n}</div></div>;
+    const face=(n:number,half:'top'|'bottom',extra:CSSProperties={})=><div style={{position:'absolute',left:0,top:half==='top'?0:halfH,width:640,height:halfH,overflow:'hidden',background:paper,backfaceVisibility:'hidden',...extra}}><div style={{position:'absolute',top:half==='top'?0:-halfH,width:640,height:halfH*2,display:'flex',alignItems:'center',justifyContent:'center',fontSize:Math.abs(n)>9999?128:180,fontWeight:900,fontVariantNumeric:'tabular-nums'}}>{n}</div></div>;
     return <>
       <div style={{...sheet,position:'absolute',left:130,top:44,width:640,height:552,borderRadius:12,overflow:'hidden'}}>
-        <div style={{height:88,background:'#a33027',color:paper,fontSize:36,fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center'}}>{d.unit}</div>
+        <div style={{height:88,background:'#a33027',color:paper,fontSize:38,fontWeight:800,letterSpacing:2,display:'flex',alignItems:'center',justifyContent:'center'}}>{d.unit}</div>
         <div style={{position:'relative',height:halfH*2,perspective:1400}}>
           {face(done?d.to:next,'top')}{face(done?d.to:current,'bottom')}
           {!done&&phase<0.5&&face(current,'top',{transformOrigin:'center bottom',transform:`rotateX(${-phase*180}deg)`,filter:`brightness(${1-phase*0.4})`})}
           {!done&&phase>=0.5&&face(next,'bottom',{transformOrigin:'center top',transform:`rotateX(${(1-phase)*180}deg)`,filter:`brightness(${0.8+phase*0.2})`})}
           <div style={{position:'absolute',top:halfH-1,width:'100%',height:2,background:'#4b403844'}}/>
         </div>
-        <div style={{height:84,display:'flex',alignItems:'center',justifyContent:'center',fontSize:22}}>时间流逝示意 · 翻页中间值非实测状态</div>
+        <div style={{height:84,display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,fontWeight:700,color:'#4a4236'}}>{footerNote}</div>
       </div>
-      <div style={{...sheet,position:'absolute',left:840,top:148,width:630,padding:'36px 40px',boxSizing:'border-box'}}>
-        <div style={{fontSize:24,letterSpacing:2,color:'#a33027',fontWeight:700}}>{d.unit}</div>
-        <div style={{fontSize:62,fontWeight:900,marginTop:16,fontVariantNumeric:'tabular-nums'}}>{d.from} → {done?d.to:current}</div>
-        <div style={{fontSize:26,lineHeight:1.4,marginTop:22,color:'#4a4236'}}>时间流逝示意 · 翻页中间值非实测状态</div>
+      <div style={{...sheet,position:'absolute',left:840,top:132,width:630,padding:'40px 44px',boxSizing:'border-box'}}>
+        <div style={{fontSize:26,letterSpacing:2,color:'#a33027',fontWeight:800}}>{d.unit}</div>
+        <div style={{fontSize:76,fontWeight:900,marginTop:16,fontVariantNumeric:'tabular-nums',display:'flex',alignItems:'center',gap:22}}><span>{d.from}</span><span style={{color:'#a33027'}}>→</span><span style={{color:done?'#a33027':'#22211f'}}>{d.to}</span></div>
+        <div style={{fontSize:28,fontWeight:700,lineHeight:1.4,marginTop:22,color:'#2b261f'}}>{isEn?(done?'STAMPED: NEXT TRADE DATE':'9:00 PM–MIDNIGHT EXECUTION'):footerNote}</div>
       </div>
     </>;
   }
